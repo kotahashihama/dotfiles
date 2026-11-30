@@ -89,7 +89,8 @@ try:
             if len(m.group(1)) >= 2 and m.group(1) not in _links.NOT_ISSUE_PREFIXES]
 except Exception:
     keys = []
-if keys:
+# cherry-pick したコミットは元の件名を残す。リリースブランチでは件名の (#PR番号) で積み済みを見分けるため
+if keys and "(cherry picked from commit" not in msg:
     bad.append("subject に課題の番号があります（%s）。番号は PR のタイトルと本文が持ちます" % " ".join(keys))
 if not bad:
     raise SystemExit(0)
