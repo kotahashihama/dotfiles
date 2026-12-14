@@ -22,3 +22,22 @@ function delete-project() {
     print "Deletion cancelled"
   fi
 }
+
+# 作業ディレクトリから上へ .clauth-profile を探し、見つかればそのアカウントで claude を起動する
+# 見つからなければ、いつもの claude（グローバルのアカウント）で起動する
+claude() {
+  local dir=$PWD profile
+  while :; do
+    if [[ -f $dir/.clauth-profile ]]; then
+      profile=$(head -n 1 -- "$dir/.clauth-profile" | tr -d '[:space:]')
+      break
+    fi
+    [[ $dir == / ]] && break
+    dir=${dir:h}
+  done
+  if [[ -n $profile ]]; then
+    command clauth start "$profile" "$@"
+  else
+    command claude "$@"
+  fi
+}
