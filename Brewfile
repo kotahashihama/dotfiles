@@ -177,6 +177,8 @@ cask "1password-cli"
 cask "alt-tab"
 # Photo storage and sharing service
 cask "amazon-photos"
+# AI dictation app
+cask "amical"
 # Agent orchestration platform
 cask "antigravity"
 cask "antigravity-cli"
@@ -189,7 +191,8 @@ cask "arduino-ide"
 # 3D model slicing software for 3D printers
 cask "bambu-studio"
 # Menu bar icon organiser
-cask "bartender"
+# 6 系のまま使うので brew upgrade から外す。新しいマシンでは最新版が入ってから固定されるので、6 系は手で入れ直す
+cask "bartender", pin: true
 # Tool to customise input devices and automate computer systems
 cask "bettertouchtool"
 # Desktop password and login vault
@@ -262,6 +265,8 @@ cask "microsoft-teams"
 cask "minecraft"
 # Visual tool to design, develop and administer MySQL servers
 cask "mysqlworkbench"
+# AI-powered translator
+cask "nani"
 # VPN client for secure internet access and private browsing
 cask "nordvpn"
 # App to write, plan, collaborate, and get organised
