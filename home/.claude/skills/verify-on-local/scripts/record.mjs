@@ -1,7 +1,7 @@
 /**
  * 画面を操作しながら、静止画と動画を撮るための部品。シナリオのスクリプトから import して使う。
  *
- *   import { record, waitForStable } from '~/.claude/skills/verify-on-local/scripts/record.mjs'
+ *   import { record, waitForStable, typeVisibly, clickVisibly } from '~/.claude/skills/verify-on-local/scripts/record.mjs'
  *   await record('save-memo', { state: 'state/agent.json' }, async (page, shot) => {
  *     await page.goto(`${BASE}/settings`)
  *     await shot('before')
@@ -13,6 +13,7 @@
  *   MASK      塗りつぶす語。「,」か「、」区切り。長い語から順に当てる
  *   BLOCK     遮断する通信の正規表現（既定は外部フォントと解析タグ）
  *   NO_CORS   1 なら撮影用のブラウザで CORS の検査を外す（別ポートから API を呼ぶとき）
+ *   SLOW_MO   record で録画するとき、操作ごとに挟む待ち時間（ミリ秒、既定 250）。動画で操作を追えるようにする
  *
  * ログインはここでしない。別の context でログインして storageState を保存し、`state` に渡す。
  * 録画は context の生存期間すべてに掛かるので、同じ context でログインすると認証情報が映る。
@@ -93,6 +94,26 @@ export async function leakedTerms(page) {
 }
 
 /**
+ * 動画で見せる入力。fill は一瞬で値が入れ替わるので、1文字ずつ打ち、打ち終えたら読める間を置く
+ */
+export async function typeVisibly(locator, text, { delay = 120, hold = 1000 } = {}) {
+  await locator.click()
+  await locator.fill('')
+  await locator.pressSequentially(text, { delay })
+  await locator.page().waitForTimeout(hold)
+}
+
+/**
+ * 動画で見せる押下。押す対象にカーソルを重ね、どれを押すかが読める間を置いてから押す
+ */
+export async function clickVisibly(locator, { hold = 800 } = {}) {
+  await locator.scrollIntoViewIfNeeded()
+  await locator.hover()
+  await locator.page().waitForTimeout(hold)
+  await locator.click()
+}
+
+/**
  * 1つの確認を録画する。fn(page, shot) の中で操作し、shot(label) で静止画を撮る。
  * 撮るたびに塗りつぶしの漏れを数え、漏れがあれば失敗にして動画を消す
  */
@@ -100,7 +121,8 @@ export async function record(name, { state, routes } = {}, fn) {
   // 出力先は録画するときだけ要る。読み込んだだけで止めると、launch と waitForStable を借りる側まで止まる
   if (!OUT) throw new Error('OUT_DIR を指定してください')
   mkdirSync(OUT, { recursive: true })
-  const browser = await launch()
+  // 既定の速さでは入力も押下も一瞬で終わり、動画を止めても何をしたか読めない
+  const browser = await launch({ slowMo: Number(process.env.SLOW_MO ?? 250) })
   const ctx = await browser.newContext({ viewport: VIEWPORT, storageState: state, recordVideo: { dir: OUT, size: VIEWPORT } })
   if (routes) await routes(ctx)
   const terms = maskTerms()
