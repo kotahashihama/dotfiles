@@ -39,7 +39,7 @@ allowed-tools: Skill, Bash(git status:*) Bash(git branch:*) Bash(git diff:*) Bas
    ```
 
    - **コンフリクトしたら**、衝突ファイルを添えて報告する。**実際の取り込みはユーザーの指示を待つ**（取り込み方は `no_rebase_under_human_review.md` ）
-   - **通ったらビルドし、続けて変更したパッケージのテストを流す**。ここで落ちたものは2で直す
+   - **通ったらビルドし、続けて変更したパッケージのテストを流す**。ここで落ちたものは3で直す
    - 確認が済んだら `git worktree remove --force <一時パス>`
 
    **遅れが大きいほど CI 緑の意味が薄れる。** ベース側が同じコードを作り変えていても、ブランチ単体のビルドは通ってしまう。
@@ -60,7 +60,7 @@ allowed-tools: Skill, Bash(git status:*) Bash(git branch:*) Bash(git diff:*) Bas
    - コメントの点検と規約の点検から出た指摘が同じ箇所に重なったら、1件にまとめて対応する
    - 対応後は影響範囲のテスト・lint・format を通す（プロジェクトの `Taskfile` 等で規定されているコマンドを使う）。**テスト一式は `run_in_background: true` で流し、待つ間に残りの修正を進める**
 4. **コミット & プッシュ**: `commit-push` を Skill ツールで呼ぶ
-   - `commit-push` 側の早期離脱判定に任せる (変更なしなら空コミットは作らない)
+   - `commit-push` 側の早期離脱判定に任せる （変更なしなら空コミットは作らない）
 5. **PR 説明の更新要否判断**: 以下のいずれかに当てはまれば `update-pr-description` を Skill ツールで呼ぶ
    - 3で本文に反映すべき挙動変化・トレードオフ・レビュー観点が増えた
    - タイトルが差分の核と乖離した
@@ -101,7 +101,7 @@ allowed-tools: Skill, Bash(git status:*) Bash(git branch:*) Bash(git diff:*) Bas
 
 1. `git worktree add -q .claude/worktrees/finalize-<PR 番号> <ブランチ>` で取り出す。**そのブランチを別の作業ツリーが開いていて失敗したら、その PR は飛ばす**（誰かが作業中）
 2. `EnterWorktree` の `path` でその worktree へ移り、上の「1本を仕上げる」を実行する
-3. 終えたら `ExitWorktree` （ `keep` ）で戻ってから `git worktree remove` で消す。消えたことを `git worktree list` で確かめて次の PR へ
+3. 終えたら `ExitWorktree` （ `keep` ）で戻ってから `git worktree remove` で消す。消えたことを `git worktree list` で確かめて次の PR へ進む
 
 **`EnterWorktree` で入れるのは、起動したリポジトリの worktree だけ。** ほかのリポジトリの PR は仕上げず、報告の表に「未着手（別リポジトリ）」と載せる。
 

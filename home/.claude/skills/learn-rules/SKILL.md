@@ -26,7 +26,7 @@ allowed-tools: Bash(git status:*) Bash(git diff:*) Bash(git add:*) Bash(git comm
 | **同じ指摘を2回以上受けた** | この作業だけの都合（「今回は main を使って」） |
 | **理由が語られた**（「〜だから〜して」） | 対象が1つに限られる（「このファイルだけ」） |
 | **頻度が示された**（「毎回」「今後は」「基本方針として」） | 好みではなく事実の訂正（それは記憶違いの訂正） |
-| **既存の資産が実態と食い違っていた** | 既定の挙動や既存資産で既に覆えている |
+| **既存の資産が実態と食い違っていた** | 既定の挙動や既存資産で既に足りている |
 
 **既存資産との重なりを先に見る。** `ls ~/.claude/rules/` と `ls ~/.claude/skills/` を出し、**語ではなく主題で**近いものを探す（ `verify_before_asserting.md` ）。近いものがあれば**新設せず、そちらへ足す**。
 
@@ -65,7 +65,7 @@ allowed-tools: Bash(git status:*) Bash(git diff:*) Bash(git add:*) Bash(git comm
 | **置き場所が悪い**（読まれない所にある） | ルールへ引き上げる / 実行時に開く手順へ落とす |
 | **要らない**（既定に取り込まれた・実行できない） | 消す |
 
-直す前に、文章で頼むのをやめて構造で止められないかを、pstack の `principle-encode-lessons-in-structure` で見る。止める段の探し方は `/organize-rules` の `references/when-rules-fail.md` の「6つ目」。
+直す前に、文章で頼むのをやめて構造で止められないかを、pstack の `principle-encode-lessons-in-structure` で見る。止める段の探し方は `/organize-rules` の `references/when-rules-fail.md` の「6つ目」にある。
 
 **「次から気をつける」で閉じない。** 同じ逸脱が繰り返されるルールは、内容ではなく形に問題があります（ `rule_conventions.md` ）。
 
@@ -106,7 +106,7 @@ allowed-tools: Bash(git status:*) Bash(git diff:*) Bash(git add:*) Bash(git comm
 **手を入れたら、その置き場全体を見直すまでが1セット**（ `rule_conventions.md` ）。
 
 - **分割**: 1ファイルに主題が2つ以上ある
-- **マージ**: 同じ主題が複数に散っている
+- **マージ**: 同じ主題が複数のファイルに散っている
 - **削除**: 無くても挙動が変わらない・既定に入った・実行できない
 - **相互参照**: `## 関連` を**双方向に**張る。片方だけだと、もう片方から辿れない
 - **手順への落とし込み**: ルールが求める作業が、**それを実行するスキルの手順に入っているか**
