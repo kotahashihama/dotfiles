@@ -26,7 +26,7 @@ print(json.dumps({"hookSpecificOutput": {
 }
 
 # 1) 既存ファイルへの `>` — noclobber で黙って失敗し、ループの中では
-#    前の周回の内容が残ったまま後続が走る（verify_before_asserting.md）
+#    前の周回の内容が残ったまま後続が走る（verify_the_check_worked.md）
 #    `>|` `>>` `2>` `&>` `>(` は対象外。
 # 引用符の中身を落としてから見る（ `grep -c ">"` を誤検知しないため）
 nohd=$(printf '%s' "$cmd" | python3 -I -c '
@@ -50,7 +50,7 @@ stripped=$(printf '%s' "$stripped" | sed 's|>[[:space:]]*/dev/null||g')
 
 # `>>` は追記なので対象外。`2>` `&>` `>|` `>(` も除く
 if printf '%s' "$stripped" | grep -qE '(^|[^0-9&>|=-])>[^>|(=][[:space:]]*[^|(&[:space:]]|(^|[^0-9&>|=-])>[[:space:]]+[^|(&[:space:]]'; then
-  deny 'リダイレクトは `>` ではなく `>|` を使ってください。noclobber が有効だと `>` は黙って失敗し、ループ内では前の周回の内容が残ったまま後続が走ります（verify_before_asserting.md）'
+  deny 'リダイレクトは `>` ではなく `>|` を使ってください。noclobber が有効だと `>` は黙って失敗し、ループ内では前の周回の内容が残ったまま後続が走ります（verify_the_check_worked.md）'
 fi
 
 # 2) `git add -A` / `git add .` — 設定系ファイルが意識せず混ざる

@@ -154,8 +154,8 @@ if spacing or links or fmt:
         parts.append(
             "**PR・issue・課題の参照がクリックで開けない形です**（ `report_formatting.md` ）。\n\n"
             f"{shown}{more}\n\n"
-            "見せる文字は URL・owner/repo#番号・課題キーのどれでもよく、どれもリンクにします"
-            "（PR は owner/repo#番号 か [文字](URL)、課題は [キー](URL)）。"
+            "見せる文字は URL・リポジトリ名と番号・課題キーのどれでもよく、どれもリンクにします"
+            "（PR は [repo#番号](pull の URL)、issue は owner/repo#番号、課題は [キー](URL)）。"
         )
     if fmt:
         shown = "\n".join(f"- {cat}: {text}" for cat, text in fmt[:8])
