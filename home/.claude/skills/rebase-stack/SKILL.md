@@ -18,7 +18,7 @@ disable-model-invocation: true
   （ `no_operating_on_others_prs.md` ）。各段は `git push --force-with-lease` で履歴を書き換えるため、他人の段が混ざると取り返しがつかない
 - 無ければ `gh pr list --author "@me" --state open --json number,headRefName,baseRefName` で **base の連鎖**から組み立てる
   （ `--author "@me"` が入っているので、この経路では他人の PR は拾わない）
-- **作業前に `git status` がクリーンであることを確認する。** 未コミット変更があれば止めてユーザーに見せる（stash で移送する羽目になる）
+- **作業前に `git status` がクリーンであることを確認する。** 未コミットの変更があれば止めてユーザーに見せる（stash で移送する羽目になる）
 - 確定した並びを**先に提示してから**着手する。段数と順序を取り違えたまま進むのがいちばん高くつく
 
 ### 2. 各段を下から処理する
@@ -27,7 +27,7 @@ disable-model-invocation: true
 
 1. `git switch <その段のブランチ>`
 2. `git rebase <ひとつ下の段>`
-3. 検証（Step 3）
+3. 検証（下記「4. 検証の粒度」）
 4. `git push --force-with-lease`
 
 **現在いるブランチを毎回確認する。** 段を上がるたびに `git branch --show-current` で確かめ、意図した段にいることを確認してから編集・コミットする。

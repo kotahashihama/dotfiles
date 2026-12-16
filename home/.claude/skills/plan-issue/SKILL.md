@@ -24,7 +24,7 @@ allowed-tools: Skill Read Grep Glob WebFetch Bash(ax:*) mcp__context7__resolve-l
 
 ### 1. 課題を全部読む
 
-本文だけで止めない。コメントが件名・期限・担当の変更履歴だけでも読む。期限や優先度が上がった経緯は、そこにしか残っていないことがある。
+本文だけで止めない。コメントが件名・期限・担当の変更履歴だけであっても読む。期限や優先度が上がった経緯は、そこにしか残っていないことがある。
 
 | 読むもの | 何が分かるか |
 | --- | --- |
@@ -79,12 +79,12 @@ allowed-tools: Skill Read Grep Glob WebFetch Bash(ax:*) mcp__context7__resolve-l
 - 調べるステップを、変えるステップより前に置く
 - 取り消せないステップ（外部の設定変更・本番への反映）は、戻し方を同じ行に書く
 - 影響が出る時間帯があるなら、作業の時間帯も書く
-- 他のリポジトリを跨ぐなら、マージ順を書く
+- 変更が複数のリポジトリに跨がるなら、マージ順を書く
 
 設計を含む計画は、組む前に pstack の原則を当てる。
 
 - 既存の設計へ要件を足すなら `principle-redesign-from-first-principles` に従い、継ぎ足しの形と、要件を最初から知っていた場合の形を比べる
-- 前例の無い設計判断を1案で決めているなら `principle-exhaust-the-design-space` に従い、比べる案を2〜3並べる。試作で比べるなら `/mattpocock-skills:prototype` を使い、どれにするかを尋ねる形は `decide_or_ask.md` に従う
+- 前例の無い設計判断を1案で決めているなら `principle-exhaust-the-design-space` に従い、比べる案を2〜3案並べる。試作で比べるなら `/mattpocock-skills:prototype` を使い、どれにするかを尋ねる形は `decide_or_ask.md` に従う
 - 大きな移行や複数の PR に分かれる変更なら、`figure-it-out` の Phase A（完了の条件を偽にできる形で書く・範囲を量る・厳しさを決める）で枠を決めてから表を組む
 
 #### 不具合の課題は、暫定対応が要るかを先に決める
@@ -114,7 +114,7 @@ allowed-tools: Skill Read Grep Glob WebFetch Bash(ax:*) mcp__context7__resolve-l
 4. 計画: 上の5列の表
 5. 未確認と判断が要る点
 
-課題へ計画を書き込むかは、ユーザーが決める。書き込むなら `[memo]` で、投稿前に点検を通す（ `no_ai_style_writing.md` ）。未確認と判断が要る点は書き込まず、会話で伝える。課題に残すのは、調べて分かったことと計画だけにする。
+課題へ計画を書き込むかは、ユーザーが決める。書き込むなら `[memo]` を付け、投稿前に点検を通す（ `no_ai_style_writing.md` ）。未確認と判断が要る点は書き込まず、会話で伝える。課題に残すのは、調べて分かったことと計画だけにする。
 
 ## やってはいけないこと
 
