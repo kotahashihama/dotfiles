@@ -1,5 +1,5 @@
 ---
-description: 【他スキルから呼ばれる部品】GitHub Actions のワークフロー完了をバックグラウンドで待つ。「起動したか」と「終わったか」を両方の条件で判定し、古い run を掴んで即座に抜ける事故を防ぐ。PR に push した後や slash command でワークフローを起動した後、完了を待ちたいときに使う。
+description: 【他スキルから呼ばれる部品】GitHub Actions のワークフロー完了をバックグラウンドで待つ。「起動したか」と「終わったか」の両方を条件にして判定し、古い run を掴んで即座に抜ける事故を防ぐ。PR に push した後や slash command でワークフローを起動した後、完了を待ちたいときに使う。
 argument-hint: "[ワークフロー名｜--workflow <ワークフロー名>｜PR 番号｜--pr <PR 番号>] [--event <イベント名>]"
 user-invocable: false
 allowed-tools: Bash(gh run list:*) Bash(gh run view:*) Bash(gh pr checks:*) Bash(gh pr view:*) Bash(git branch:*) Bash(sleep:*) Bash(while:*) Bash(until:*)
@@ -46,7 +46,7 @@ gh run list --workflow "<name>" --event issue_comment --limit 20 \
   jq --arg t "$title" --argjson p "${prev:-0}" '[.[] | select(.displayTitle == $t and .databaseId > $p)][0]'
 ```
 
-`gh` の `-q` は `--arg` を受け取らないので、`jq` に渡します。起動前の run ID（ `$prev` ）より大きいものに絞るので、同じ PR の前の周の run も外れます。
+`gh` の `-q` は `--arg` を受け取らないので、`jq` に渡します。起動前の run ID（ `$prev` ）より大きいものに絞るので、同じ PR の前回の run も外れます。
 
 **見つけたら、その run ID で待つ。** 以降は `gh run view <id> --json status,conclusion` で、その run だけを見ます。
 
@@ -112,5 +112,5 @@ run ID / conclusion / URL を1行で返す。`failure` なら**原因の分類**
 - 時刻をカットオフに使うこと（取り逃がして永久に待つ）
 - フォアグラウンドで待つこと（メインループが長時間ブロックされる）
 - 完了通知を待たずに自前ポーリングを繰り返すこと
-- `failure` を原因を見ずに「壊れている」と報告すること
+- `failure` の原因を見ずに「壊れている」と報告すること
 - タイムアウトを設けずに待ち続けること。**30分を超えたら中断**して状況を報告する
