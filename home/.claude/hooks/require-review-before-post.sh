@@ -11,8 +11,10 @@
 # ファイルを経ずに /yomiyasu:yomiyasu へ本文を渡した場合は照合できないので、
 # このターンに /yomiyasu:yomiyasu を呼んでいれば通す。
 #
-# あわせて、その本文を agy-review（ agy_review.py ）に渡したかも見る。ファイルで照合できたときは
-# そのファイルを agy に渡したか、照合できなかったときはこのターンに agy を一度でも流したかで見る。
+# あわせて、その本文を agy-review（ agy-review-or-api.py か agy_review.py ）に渡したかも見る。ファイルで照合できたときは
+# そのファイルを agy に渡したか、照合できなかったときは agy を一度でも流したかで見る。agy は長い文書で
+# 数分かかり、通したあとのターンで投稿することが多いので、agy だけはターンで区切らず会話の中で見る。
+# 本文のファイルの隣に agy の結果（ `<文書の名前>.agy.txt` ）があれば、それでも通したとみなす。
 #
 # Backlog の CLI（bee）で投稿するコマンドも同じく見る。本文はコマンドの引数・
 # 標準入力に渡したファイル・bee api の -f の値から取り出す。
@@ -252,7 +254,7 @@ if "backlog" in name:
         raise SystemExit(2)
 
 REVIEW_IN_CMD = re.compile(r"yomiyasu_(?:lint|diff|check)\.py")
-AGY_IN_CMD = re.compile(r"agy_review\.py")
+AGY_IN_CMD = re.compile(r"agy_review\.py|agy-review-or-api\.py")
 MD_ARG = re.compile(r"""(?:^|[\s'"=])([^\s'";|&<>]+\.md)\b""")
 WRITE_IN_CMD = re.compile(r"""(?:>\|?|\btee(?:\s+-a)?)\s*['"]?([^\s'";|&<>]+\.md)\b""")
 CD_PREFIX = re.compile(r"""^\s*cd\s+['"]?([^\s'";|&]+)['"]?\s*&&""")
@@ -276,8 +278,7 @@ def scan():
                 continue
             if e.get("type") == "user" and (e.get("origin") or {}).get("kind") == "human":
                 written, reviewed, skill = set(), set(), False
-                agy, agy_any = set(), False
-                continue
+                continue   # agy と agy_any は会話の中で一度通していればよいので、ここでは空にしない
             base = e.get("cwd") or d.get("cwd") or os.getcwd()
             for b in (e.get("message") or {}).get("content") or []:
                 if not (isinstance(b, dict) and b.get("type") == "tool_use"):
@@ -315,7 +316,7 @@ def scan():
 AGY_MSG = "\n".join([
     "**投稿する文章を、agy-review に通していません**（%s）" % name,
     "",
-    "本文の .md を agy-review（ agy_review.py にファイルを渡す）で Gemini に読ませ、採った直しを入れてから",
+    "本文の .md を agy-review（ with-secrets python3 ~/.claude/scripts/agy-review-or-api.py にファイルを渡す）で Gemini に読ませ、採った直しを入れてから",
     "/yomiyasu:yomiyasu を通し直して投稿してください。投稿は取り消せないので、前で止めています。",
     "  → no_ai_style_writing.md の「文章の点検を通す場面と順序」",
 ])
@@ -342,7 +343,7 @@ for p in reviewed:
     except Exception:
         continue
     if sum(r in body for r in rows) >= 0.8 * len(rows):
-        if p in agy:
+        if p in agy or (p.endswith('.md') and os.path.exists(p[:-3] + '.agy.txt')):
             raise SystemExit(0)
         sys.stderr.write(AGY_MSG)
         raise SystemExit(2)

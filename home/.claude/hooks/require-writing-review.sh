@@ -9,8 +9,10 @@
 # 形で止める。
 #
 # 通したかは、書いた後に /yomiyasu:yomiyasu を呼んだか、同梱の検査を走らせたかで見る。
-# あわせて、書いた .md を agy-review（ agy_review.py ）に渡したかも見る。agy の指摘を採ると
-# 本文が変わるので、agy は書いた後かどうかを問わず、そのターンに一度渡していれば通す。
+# あわせて、書いた .md を agy-review（ agy-review-or-api.py か agy_review.py ）に渡したかも見る。agy の指摘を採ると
+# 本文が変わるので、agy は書いた後かどうかを問わず、その会話の中で一度渡していれば通す。
+# agy は長い文書で数分かかり、通したあとのターンで仕上げることが多いので、ターンでは区切らない。
+# 文書の隣に agy の結果（ `<文書の名前>.agy.txt` ）があれば、それでも通したとみなす。
 # 中身まで直したかは見ない（それは点検の側の仕事）。
 #
 set -u
@@ -50,7 +52,7 @@ WRITE_IN_CMD = re.compile(
 POST_IN_CMD = re.compile(r"""(?:--body-file|-F\s+body=@)\s*['"]?([^\s'";|&<>]+\.md)\b""")
 REVIEW_IN_CMD = re.compile(r"yomiyasu_(?:lint|diff|check)\.py")
 # agy-review（Gemini に読ませる）のスクリプト
-AGY_IN_CMD = re.compile(r"agy_review\.py")
+AGY_IN_CMD = re.compile(r"agy_review\.py|agy-review-or-api\.py")
 MD_ARG = re.compile(r"""(?:^|[\s'"=])([^\s'";|&<>]+\.md)\b""")
 # cd していれば、相対パスはそこから解決する。先頭に限らず、; や && の後ろの cd も拾う
 CD_ANY = re.compile(r"""(?:^|[;&|\n])\s*cd\s+['"]?([^\s'";|&]+)['"]?""")
@@ -79,7 +81,7 @@ def scan():
                 continue
             if e.get("type") == "user" and (e.get("origin") or {}).get("kind") == "human":
                 pending, reviewed = [], set()
-                written, agy = [], set()
+                written = []   # agy は会話の中で一度通していればよいので、ここでは空にしない
                 continue
             base = e.get("cwd") or d.get("cwd") or os.getcwd()
             for b in (e.get("message") or {}).get("content") or []:
@@ -128,7 +130,13 @@ def scan():
                         if p not in reviewed:
                             pending.append(p)
                         written.append(p)
-    return keep(pending), [p for p in keep(written) if p not in agy]
+    return keep(pending), [p for p in keep(written) if p not in agy and not has_agy_record(p)]
+
+
+def has_agy_record(p):
+    """agy の結果を `--out <文書の名前>.agy.txt` で文書の隣に残していれば、通したとみなす。
+    スクリプトの中から流した agy は、コマンドにファイルの名前が出ないので記録で見る"""
+    return p.endswith('.md') and os.path.exists(p[:-3] + '.agy.txt')
 
 
 def keep(paths):
@@ -162,7 +170,7 @@ for title, ps in (("**書いた Markdown を、文章の点検（ /yomiyasu:yomi
     if len(ps) > 6:
         lines.append("ほか %d件" % (len(ps) - 6))
     lines += ["```", ""]
-lines += ["/japanese-tech-writing を当て、agy-review（ agy_review.py にファイルを渡す）で Gemini に読ませてから、",
+lines += ["/japanese-tech-writing を当て、agy-review（ with-secrets python3 ~/.claude/scripts/agy-review-or-api.py にファイルを渡す）で Gemini に読ませてから、",
           "/yomiyasu:yomiyasu を通し、直してから返してください。",
           "後から読まれる文章（README・docs/・ルール・スキル・PR 本文・コメント）は、短くても対象です。",
           "読まれない下書き（使い捨てのメモ・テスト用の入力）なら、その旨を1行書いて終えてください。",
