@@ -83,7 +83,7 @@ run: https://github.com/owner/repo/actions/runs/123 は success。   ← 「。�
 
 ```
 PR を作成しました: https://github.com/owner/repo/pull/392
-[#392](https://github.com/owner/repo/pull/392) にレビューが 2 件付いています
+[#392](https://github.com/owner/repo/pull/392) にレビューが2件付いています
 ```
 
 **そもそも自明なラベルを添えない。** `（draft）` `（open）` のような状態はリンクを開けば分かります。判断に必要だとユーザーが示した場合を除き、書かないほうが URL も報告文も短くなります。
@@ -167,7 +167,7 @@ TUI は Mermaid を描かないので、` ```mermaid ` のフェンスはソー�
 | 会話への報告 | `[文字](URL)` か、裸の URL を行末に置く。PR・issue・課題の書き方は上記「PR・issue・課題に触れるときは、毎回クリックで開けるリンクにする」 |
 | Markdown が使えない投稿先 | 裸の URL を行末に置く。文の中に置くなら前後に空白を置く（下記） |
 
-URL だけを1行に置く形が決まっている箇所は、Markdown の投稿先でも裸のまま書く。ワークフローや IDE が URL の文字列を拾うか、読み手がその行を探して開くためです。PR 本文の Backlog 節（ワークフローが URL を検知して課題と結びつける。`/create-pr` ）、課題の `[fyi]` の末尾の `対応 PR: <URL>` の行（ `~/.claude/references/karma_commit_style.md` ）、コードコメントの URL（ `code_comments.md` ）が当たります。
+URL だけを1行に置く形が決まっている箇所は、Markdown の投稿先でも裸のまま書く。ワークフローや IDE が URL の文字列を拾うか、読み手がその行を探して開くためです。PR 本文の Backlog 節（ワークフローが URL を検知して課題と結びつける。`/create-pr` ）、課題の `[fyi]` の末尾の `対応 PR: <URL>` の行（ `~/.claude/references/karma_commit_style.md` ）、コードコメントの URL（ `code_comments.md` ）が該当します。
 
 **課題キー（ `PROJ-123` ）を書いたら、その課題へのリンクにする。** 番号だけを書くと、読み手は課題を自分で探すことになります。本文の途中でも見出しの中でも同じです。リンクにした課題キーはインラインコードで囲まず、`wrap_values_in_inline_code.md` より本節を優先します（GitHub の `#123` を囲まないのと同じ向き）。上の「裸のまま書く」箇所の行と、リンク記法を使えない PR タイトルは対象外です（コミットの subject には課題キーを入れない。`karma_commit_style.md` ）。
 
@@ -187,9 +187,9 @@ URL だけを1行に置く形が決まっている箇所は、Markdown の投稿
 
 ## 例外
 
-- ユーザーが「レンジで教えて」等と明示指示した場合はそれに従う
+- ユーザーが「レンジで教えて」等と明示的に指示した場合はそれに従う
 - 作業完了ログとして "前 head → 現 head" の遷移を示したいときは、レンジではなく `Before: <old> / After: <new>` のような明示ラベルで表現する
-- 100+ コミットを一気に push した等、列挙が現実的でないケースでは件数 + 代表ハッシュ数個 + 「詳細は `git log <old>..<new>` 」の案内で妥協してよい
+- 100件を超えるコミットを一気に push した等、列挙が現実的でないケースでは件数 + 代表ハッシュ数個 + 「詳細は `git log <old>..<new>` 」の案内で妥協してよい
 
 ## 関連
 
@@ -198,8 +198,8 @@ URL だけを1行に置く形が決まっている箇所は、Markdown の投稿
 - `github_writing.md` （GitHub 上で他リポジトリの PR / issue を参照する書式）: あちらは GitHub へ書く文章、本ルールはユーザーへの報告が対象
 - `/format-post` （投稿する文章の畳み方）: `path:line` の扱いが逆になる。会話ではクリックできるので使い、GitHub では差分が動くので使わない
 - `concise_first_then_detail.md` （簡潔に）: Mermaid と表を使うかどうかの判断はあちら。本ルールは会話へ出すときの書式だけを定める
-- `base_records_on_measurements.md` （記録は実測に基づける）: 本ルールは会話での報告の書式、あちらは後から引かれる文書の確かさ。会話で出した推定を、そのまま記録へ写さない
+- `base_records_on_measurements.md` （記録は実測に基づける）: 本ルールは会話での報告の書式、あちらは後から引かれる文書の確かさを扱う。会話で出した推定を、そのまま記録へ写さない
 - `/explain-code` （実装を噛み砕いて説明する）: 本ルールが土台で、あちらは読む順の案内を上乗せする
-- `/review-prs` / `/update-pr-description`: どちらも「GitHub が ```mermaid をレンダリングする」を持つが、あちらは投稿先の話。本ルールは会話へ出すときの書式
+- `/review-prs` / `/update-pr-description`: どちらも「GitHub が ```mermaid をレンダリングする」という前提を持つが、あちらは投稿先の話。本ルールは会話へ出すときの書式
 - `wrap_values_in_inline_code.md` （値と識別子は囲む）: 会話と GitHub で扱いが逆になる。会話では囲んで値として示し、GitHub では囲むと自動リンクが消える（コミット SHA も同じ）
 - `/resolve-ai-reviews` / `/resolve-human-reviews` （レビュー対応スキル）: 対応表の並び順と列構成は本ルールに従う
