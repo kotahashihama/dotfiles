@@ -1,5 +1,5 @@
 ---
-description: 親課題の範囲（子課題の本文とコメント、関わる PR の差分・タイトル・本文・コメント）を横断して、互いの食い違いとベストでない箇所を洗い出す。並び・約束・数・記述と実装のずれを機械的に照らし、直すのは既存のスキルへ任せる。ユーザーが「この課題の範囲を一通り確認して」「課題と PR に矛盾が無いか見て」「/audit-issue-scope」等を指示したときに使う。担当 PR の一覧と状態は /list-prs、着手前の課題の整理は /plan-issue の担当。
+description: 親課題の範囲（子課題の本文とコメント、関わる PR の差分・タイトル・本文・コメント）を横断して、互いの食い違いとベストでない箇所を洗い出す。並び・約束・数・記述と実装のずれを機械的に照らし、直すのは既存のスキルへ任せる。ユーザーが「この課題の範囲を一通り確認して」「チケットと PR に矛盾が無いか見て」「/audit-issue-scope」等を指示したときに使う。担当 PR の一覧と状態は /list-prs、着手前の課題の整理は /plan-issue の担当。
 argument-hint: "<課題キー または URL>｜--issue <課題キー または URL>（親課題）"
 allowed-tools: Bash(gh pr view:*) Bash(gh pr list:*) Bash(gh pr checks:*) Bash(gh api:*) Bash(gh search prs:*) Bash(git grep:*) Bash(git log:*) Bash(git show:*) Bash(git cat-file:*) Bash(git fetch:*)
 ---
