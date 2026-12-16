@@ -11,6 +11,9 @@
 # ファイルを経ずに /yomiyasu:yomiyasu へ本文を渡した場合は照合できないので、
 # このターンに /yomiyasu:yomiyasu を呼んでいれば通す。
 #
+# あわせて、その本文を agy-review（ agy_review.py ）に渡したかも見る。ファイルで照合できたときは
+# そのファイルを agy に渡したか、照合できなかったときはこのターンに agy を一度でも流したかで見る。
+#
 # Backlog の CLI（bee）で投稿するコマンドも同じく見る。本文はコマンドの引数・
 # 標準入力に渡したファイル・bee api の -f の値から取り出す。
 #
@@ -249,18 +252,20 @@ if "backlog" in name:
         raise SystemExit(2)
 
 REVIEW_IN_CMD = re.compile(r"yomiyasu_(?:lint|diff|check)\.py")
+AGY_IN_CMD = re.compile(r"agy_review\.py")
 MD_ARG = re.compile(r"""(?:^|[\s'"=])([^\s'";|&<>]+\.md)\b""")
 WRITE_IN_CMD = re.compile(r"""(?:>\|?|\btee(?:\s+-a)?)\s*['"]?([^\s'";|&<>]+\.md)\b""")
 CD_PREFIX = re.compile(r"""^\s*cd\s+['"]?([^\s'";|&]+)['"]?\s*&&""")
 
 
 def scan():
-    """このターン（最後に人が入力してから）に点検を通したファイルと、/yomiyasu:yomiyasu を呼んだか"""
+    """このターン（最後に人が入力してから）に点検を通したファイル、/yomiyasu:yomiyasu を呼んだか、agy に渡したファイル"""
     written, reviewed, skill = set(), set(), False
+    agy, agy_any = set(), False
     try:
         f = io.open(str(d.get("transcript_path", "")), encoding="utf-8")
     except Exception:
-        return reviewed, True   # 読めなければ止めない
+        return reviewed, True, set(), True   # 読めなければ止めない
     with f:
         for line in f:
             if '"tool_use"' not in line and '"human"' not in line:
@@ -271,6 +276,7 @@ def scan():
                 continue
             if e.get("type") == "user" and (e.get("origin") or {}).get("kind") == "human":
                 written, reviewed, skill = set(), set(), False
+                agy, agy_any = set(), False
                 continue
             base = e.get("cwd") or d.get("cwd") or os.getcwd()
             for b in (e.get("message") or {}).get("content") or []:
@@ -291,6 +297,10 @@ def scan():
                     if cd:
                         base = os.path.join(base, os.path.expanduser(cd.group(1)))
                     res = lambda p: os.path.realpath(os.path.join(base, os.path.expanduser(p)))
+                    if AGY_IN_CMD.search(cmd):
+                        agy |= {res(m.group(1)) for m in MD_ARG.finditer(cmd)}
+                        agy_any = True
+                        continue
                     if REVIEW_IN_CMD.search(cmd):
                         reviewed |= written | {res(m.group(1)) for m in MD_ARG.finditer(cmd)}
                         written = set()
@@ -299,12 +309,23 @@ def scan():
                         p = res(m.group(1))
                         written.add(p)
                         reviewed.discard(p)
-    return reviewed, skill
+    return reviewed, skill, agy, agy_any
 
 
-reviewed, skill = scan()
+AGY_MSG = "\n".join([
+    "**投稿する文章を、agy-review に通していません**（%s）" % name,
+    "",
+    "本文の .md を agy-review（ agy_review.py にファイルを渡す）で Gemini に読ませ、採った直しを入れてから",
+    "/yomiyasu:yomiyasu を通し直して投稿してください。投稿は取り消せないので、前で止めています。",
+    "  → no_ai_style_writing.md の「文章の点検を通す場面と順序」",
+])
+
+reviewed, skill, agy, agy_any = scan()
 if skill:
-    raise SystemExit(0)
+    if agy_any:
+        raise SystemExit(0)
+    sys.stderr.write(AGY_MSG)
+    raise SystemExit(2)
 
 if unresolved:
     sys.stderr.write("\n".join([
@@ -321,7 +342,10 @@ for p in reviewed:
     except Exception:
         continue
     if sum(r in body for r in rows) >= 0.8 * len(rows):
-        raise SystemExit(0)
+        if p in agy:
+            raise SystemExit(0)
+        sys.stderr.write(AGY_MSG)
+        raise SystemExit(2)
 
 sys.stderr.write("\n".join([
     "**投稿する文章を、文章の点検に通していません**（%s）" % name,

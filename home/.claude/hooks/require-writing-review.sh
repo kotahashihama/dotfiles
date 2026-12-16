@@ -9,6 +9,8 @@
 # 形で止める。
 #
 # 通したかは、書いた後に /yomiyasu:yomiyasu を呼んだか、同梱の検査を走らせたかで見る。
+# あわせて、書いた .md を agy-review（ agy_review.py ）に渡したかも見る。agy の指摘を採ると
+# 本文が変わるので、agy は書いた後かどうかを問わず、そのターンに一度渡していれば通す。
 # 中身まで直したかは見ない（それは点検の側の仕事）。
 #
 set -u
@@ -47,6 +49,8 @@ WRITE_IN_CMD = re.compile(
 # このターンで点検を通した後のファイルを投稿するのは数えない
 POST_IN_CMD = re.compile(r"""(?:--body-file|-F\s+body=@)\s*['"]?([^\s'";|&<>]+\.md)\b""")
 REVIEW_IN_CMD = re.compile(r"yomiyasu_(?:lint|diff|check)\.py")
+# agy-review（Gemini に読ませる）のスクリプト
+AGY_IN_CMD = re.compile(r"agy_review\.py")
 MD_ARG = re.compile(r"""(?:^|[\s'"=])([^\s'";|&<>]+\.md)\b""")
 # cd していれば、相対パスはそこから解決する。先頭に限らず、; や && の後ろの cd も拾う
 CD_ANY = re.compile(r"""(?:^|[;&|\n])\s*cd\s+['"]?([^\s'";|&]+)['"]?""")
@@ -58,12 +62,13 @@ def is_review_skill(name):
 
 
 def scan():
-    """このターン（最後に人が入力してから）で、最後に点検を通した後に書いた .md"""
+    """このターン（最後に人が入力してから）で、最後に点検を通した後に書いた .md と、agy に渡していない .md"""
     pending, reviewed = [], set()
+    written, agy = [], set()
     try:
         f = io.open(str(d.get("transcript_path", "")), encoding="utf-8")
     except Exception:
-        return pending
+        return pending, []
     with f:
         for line in f:
             if '"tool_use"' not in line and '"human"' not in line:
@@ -74,6 +79,7 @@ def scan():
                 continue
             if e.get("type") == "user" and (e.get("origin") or {}).get("kind") == "human":
                 pending, reviewed = [], set()
+                written, agy = [], set()
                 continue
             base = e.get("cwd") or d.get("cwd") or os.getcwd()
             for b in (e.get("message") or {}).get("content") or []:
@@ -89,6 +95,7 @@ def scan():
                     p = str(inp.get("file_path", ""))
                     if p.endswith(".md"):
                         pending.append(os.path.realpath(p))
+                        written.append(os.path.realpath(p))
                 elif name == "Bash":
                     cmd = str(inp.get("command", ""))
                     for cd in CD_ANY.finditer(cmd):
@@ -102,6 +109,9 @@ def scan():
                         if not os.path.isabs(p) and base is None:
                             return None
                         return os.path.realpath(p if os.path.isabs(p) else os.path.join(base, p))
+                    if AGY_IN_CMD.search(cmd):
+                        agy.update(resolve(m.group(1)) for m in MD_ARG.finditer(cmd))
+                        continue
                     if REVIEW_IN_CMD.search(cmd):
                         # 検査に渡した .md も点検済みにする。スクリプトの中で書いた
                         # ファイルは pending に入らないので、ここで覚えないと
@@ -112,12 +122,19 @@ def scan():
                         continue
                     for m in WRITE_IN_CMD.finditer(cmd):
                         pending.append(resolve(m.group(1) or m.group(2)))
+                        written.append(resolve(m.group(1) or m.group(2)))
                     for m in POST_IN_CMD.finditer(cmd):
                         p = resolve(m.group(1))
                         if p not in reviewed:
                             pending.append(p)
+                        written.append(p)
+    return keep(pending), [p for p in keep(written) if p not in agy]
+
+
+def keep(paths):
+    """使い捨ての置き場と、実在のパスでないものを外し、重複を除く"""
     seen, out = set(), []
-    for p in pending:
+    for p in paths:
         if p is None or p in seen or p.startswith(SKIP_PREFIXES) or p.startswith(TEMP_PREFIXES):
             continue
         # 展開されないまま残った変数や、引用の中の文字列は実在のパスではない
@@ -128,20 +145,25 @@ def scan():
     return out
 
 
-files = scan()
-if not files:
+files, no_agy = scan()
+if not files and not no_agy:
     raise SystemExit(0)
 
 # 止める回数は入口の stop-checks.sh が数える（Stop フック共通）
 
-lines = ["**書いた Markdown を、文章の点検に通していません**", "", "```"]
-for p in files[:6]:
-    lines.append(p.replace(HOME, "~", 1))
-if len(files) > 6:
-    lines.append("ほか %d件" % (len(files) - 6))
-lines += ["```",
-          "",
-          "/japanese-tech-writing を当ててから /yomiyasu:yomiyasu を通し、直してから返してください。",
+lines = []
+for title, ps in (("**書いた Markdown を、文章の点検（ /yomiyasu:yomiyasu ）に通していません**", files),
+                  ("**書いた Markdown を、agy-review に通していません**", no_agy)):
+    if not ps:
+        continue
+    lines += [title, "", "```"]
+    for p in ps[:6]:
+        lines.append(p.replace(HOME, "~", 1))
+    if len(ps) > 6:
+        lines.append("ほか %d件" % (len(ps) - 6))
+    lines += ["```", ""]
+lines += ["/japanese-tech-writing を当て、agy-review（ agy_review.py にファイルを渡す）で Gemini に読ませてから、",
+          "/yomiyasu:yomiyasu を通し、直してから返してください。",
           "後から読まれる文章（README・docs/・ルール・スキル・PR 本文・コメント）は、短くても対象です。",
           "読まれない下書き（使い捨てのメモ・テスト用の入力）なら、その旨を1行書いて終えてください。",
           "  → no_ai_style_writing.md の「文章の点検を通す場面と順序」"]
