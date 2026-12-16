@@ -4,7 +4,7 @@ argument-hint: "[リポジトリ名｜--repo <リポジトリ名>]（省略時�
 allowed-tools: Bash(gh pr list:*) Bash(gh pr view:*) Bash(gh pr checks:*) Bash(gh run view:*) Bash(gh api:*) Bash(gh repo view:*) Bash(git branch:*) Bash(git status:*) Bash(git rev-list:*) Bash(git log:*)
 ---
 
-引数は名前付き（ `--repo <リポジトリ名>` ）でも渡せる。位置で渡したときと同じに扱い、名前付きは順不同で渡してよい。
+引数は名前付き（ `--repo <リポジトリ名>` ）でも渡せる。位置で渡したときと同じように扱い、名前付きは順不同で渡してよい。
 
 自分が担当している open な PR を**表1つ**で見渡せるようにします。「**何を対応していて / 何と紐づいていて / 今どれを動かせるか**」が即座に分かる状態がゴールです。
 

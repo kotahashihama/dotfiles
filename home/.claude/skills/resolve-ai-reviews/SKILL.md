@@ -4,7 +4,7 @@ description: PR に付いた GitHub Actions (AI) のレビューコメントに�
 allowed-tools: Bash(gh api:*) Bash(gh pr view:*) Bash(gh pr edit:*) Bash(gh pr checks:*) Bash(git status:*) Bash(git diff:*) Bash(git log:*) Bash(git add:*) Bash(git commit:*) Bash(git push:*) Bash(git branch:*) Bash(git rev-parse:*) Bash(task:*) Bash(go:*) Read Edit Write MultiEdit AskUserQuestion
 ---
 
-引数は名前付き（ `--pr <PR 番号 または URL>` ）でも渡せる。位置で渡したときと同じに扱い、名前付きは順不同で渡してよい。
+引数は名前付き（ `--pr <PR 番号 または URL>` ）でも渡せる。位置で渡したときと同じように扱い、名前付きは順不同で渡してよい。
 
 現在のブランチに紐づく PR の GitHub Actions（AI）レビューコメントを取得し、**セッション文脈 (これまでのユーザー指示・実装判断・PR body の明記事項) と照合したうえで**、対応が必要なものを修正・コミット・プッシュし、各コメントに**コミットハッシュのみ**で返信してください。セッション文脈と乖離する指摘は独断で対応せず、セッション文脈と bot 指摘を対比した形でユーザーに判断を尋ねます。
 

@@ -4,7 +4,7 @@ argument-hint: "<PR 番号 または URL>...｜--pr <PR 番号 または URL>（
 allowed-tools: Bash(gh pr view:*) Bash(gh pr diff:*) Read Grep Glob AskUserQuestion
 ---
 
-引数は名前付き（ `--pr <PR 番号 または URL>`。繰り返して複数を渡せる）でも渡せる。位置で渡したときと同じに扱い、名前付きは順不同で渡してよい。
+引数は名前付き（ `--pr <PR 番号 または URL>`。繰り返して複数を渡せる）でも渡せる。位置で渡したときと同じように扱い、名前付きは順不同で渡してよい。
 
 複数の PR で**何が直り、どう直したか**を、1本の報告文へ畳みます。
 

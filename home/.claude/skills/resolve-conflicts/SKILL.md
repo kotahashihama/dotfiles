@@ -4,7 +4,7 @@ argument-hint: "[ブランチ名｜--branch <ブランチ名>]（省略時は ma
 allowed-tools: Bash(git status:*) Bash(git fetch:*) Bash(git merge:*) Bash(git diff:*) Bash(git log:*) Bash(git add:*) Bash(git commit:*) Bash(git checkout:*) Read Edit
 ---
 
-引数は名前付き（ `--branch <ブランチ名>` ）でも渡せる。位置で渡したときと同じに扱い、名前付きは順不同で渡してよい。
+引数は名前付き（ `--branch <ブランチ名>` ）でも渡せる。位置で渡したときと同じように扱い、名前付きは順不同で渡してよい。
 
 `$ARGUMENTS[0]` で指定されたブランチを現在のブランチに merge し、コンフリクトを解決してください。
 **引数が空の場合は `main` を対象にしてください**。

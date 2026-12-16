@@ -4,7 +4,7 @@ argument-hint: "[PR 番号 または URL｜--pr <PR 番号 または URL>]（省
 allowed-tools: Bash(gh pr view:*) Bash(gh api:*) Bash(git diff:*) Bash(git show:*) Bash(git log:*) Bash(git grep:*) Read Edit
 ---
 
-引数は名前付き（ `--pr <PR 番号 または URL>` ）でも渡せる。位置で渡したときと同じに扱い、名前付きは順不同で渡してよい。
+引数は名前付き（ `--pr <PR 番号 または URL>` ）でも渡せる。位置で渡したときと同じように扱い、名前付きは順不同で渡してよい。
 
 **コードコメントの評価は `/review-code-comments` がする。このスキルはその結果を受けて直す。** `/review-code-comments` は名前のとおり評価だけを返し、書き換えません。こちらは評価を持たず、書く・削る・直す・移すを実行します。
 

@@ -31,7 +31,7 @@
 | `/名前` （例: `/create-pr` ）・`Skill` ツール | スキルを呼ぶ | `~/.agents/skills/<名前>/SKILL.md` を開いて手順に従う |
 | `/config` などの組み込みのコマンド | Claude Code の設定や操作 | 手元の同じ役目の設定を使う。無ければその手順は飛ばす |
 | `run_in_background` | コマンドをバックグラウンドで流す | 前景で流す |
-| `mcp__<サーバー>__<ツール>` | MCP サーバーのツール | 同じサーバーが手元に繋がっていれば、その同じ名前のツールを使う。無ければやりたい操作をユーザーに伝える |
+| `mcp__<サーバー>__<ツール>` | MCP サーバーのツール | 同じサーバーが手元に繋がっていれば、同じ名前のツールを使う。無ければやりたい操作をユーザーに伝える |
 | サブエージェント（ `surveyor` など） | 別のエージェントに調べ物を任せる | 自分で調べる |
 | フック（「フックが止める」など） | Claude Code が自動で走らせる検査 | 走らないので、その検査の中身を自分で守る |
 | `WebSearch`・`WebFetch` | Web の検索と取得 | 手元の同じ役目の道具を使う |
@@ -41,7 +41,7 @@
 
 | 置き場 | 役割 | いつ読まれるか |
 | --- | --- | --- |
-| `AGENTS.md` | この前提。Claude Code は上の階層の `.claude/AGENTS.md` として、Codex は `~/.codex/AGENTS.md` から読む | **毎セッション全文**（ホームの下で開いたとき） |
+| `AGENTS.md` | 全プロジェクト共通の前提。Claude Code は上の階層の `.claude/AGENTS.md` として、Codex は `~/.codex/AGENTS.md` から読む | **毎セッション全文**（ホームの下で開いたとき） |
 | `rules/*.md` | 振る舞いの規約。コミット・レビュー・報告の仕方 | **毎セッション全文**（ `paths` 付きは合うファイルを扱ったときだけ） |
 | `skills/<name>/SKILL.md` | 手順書。複数ステップの作業 | 呼ばれたときだけ |
 | `references/*.md` | ルールから移した、場面が限られる手順と実例。ルールが普通のパスで指す（ `rules/` の下に置くとサブフォルダまで常に読まれるので、外に置く） | ルールに指された場面で開いたときだけ |
@@ -95,13 +95,13 @@
 
 **編集した時点で dotfiles の作業ツリーが汚れる。** コミットは dotfiles 側の担当セッションへ依頼する（ `rules/notify_related_repo_sessions.md` ）。
 
-`commands/*.md` は skills に統合済み。既存ファイルは動き続けるが、**新規はすべて skills に置く**。
+`commands/*.md` は `skills/` に統合済み。既存ファイルは動き続けるが、**新規はすべて `skills/` に置く**。
 
 ## プラグインのスキルとの使い分け
 
 汎用の手順は pstack と mattpocock-skills に積極的に委ねる。手元のスキルを書く・直すときは、同じ手順を両プラグインが持っていないかを先に見て、持っていればそのスキルを呼ぶ。手元のスキルとルールに残すのは、ユーザー固有の方針（尋ね方・書き方・扱うリポジトリの事情）だけ。重なる場面は次のとおり振り分ける。
 
-**Skill ツールが拒否するスキルは、SKILL.md を Read して従う。** pstack は `setup-pstack` 以外、mattpocock-skills も一部が `disable-model-invocation: true` で、AI からは呼べない。置き場は `~/.claude/plugins/cache/<マーケットプレイス>/<プラグイン>/<バージョン>/` の下。pstack は最初に同じ場所の `docs/harness/claude-code.md` を1回読む（Cursor の名前を Claude Code の名前へ読み替える表がある）。手元のスキルが「pstack の `how` に従う」と書いているのも、この読み方を指す。
+**Skill ツールが拒否するスキルは、`SKILL.md` を Read して従う。** pstack は `setup-pstack` 以外、mattpocock-skills も一部が `disable-model-invocation: true` で、AI からは呼べない。置き場は `~/.claude/plugins/cache/<マーケットプレイス>/<プラグイン>/<バージョン>/` の下。pstack は最初に同じ場所の `docs/harness/claude-code.md` を1回読む（Cursor の名前を Claude Code の名前へ読み替える表がある）。手元のスキルが「pstack の `how` に従う」と書いているのも、この読み方を指す。
 
 | 場面 | 使うもの |
 | --- | --- |
@@ -120,7 +120,7 @@ pstack（ `poteto-mode` ）が求めることのうち、次は手元のルー�
 
 | pstack の求めること | 優先するルール |
 | --- | --- |
-| 返信を英語の口語で書く（ `teach` などの「plain spoken English」） | `settings.json` の `language` （日本語）。スキルの手順は従い、返す文章だけを日本語にする |
+| 返信を英語の口語で書く（ `teach` などの「plain spoken English」） | `settings.json` の `language` （日本語）。スキルの手順には従い、返す文章だけを日本語にする |
 | 返信を `unslop` に通す・返信の中で判断に使った原則を名前で挙げる | `rules/concise_first_then_detail.md` （一言目で答え、自己解説を混ぜない）。その場の応答は文章の点検に通さない |
 | 「どの案にするか」は尋ねずに試作して決める | `rules/decide_or_ask.md`。取り消せない操作とユーザーの領分は `AskUserQuestion` で尋ねる |
 | 並列でサブエージェントを動かすスキル（ `arena`・`swarm`・`architect` の並列探索・`interrogate`・`reflect`・`no-comments` ） | ユーザーが指示したときだけ使う。自分の判断で呼ぶのは `surveyor` だけ（上記「サブエージェントは `surveyor` だけ自分の判断で呼ぶ」） |

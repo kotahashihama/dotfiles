@@ -4,7 +4,7 @@ argument-hint: "[対象｜--target <ファイル・ディレクトリ・差分�
 allowed-tools: Bash(git diff:*) Bash(git show:*) Bash(git status:*) Bash(git log:*) Bash(grep:*) Bash(sed:*) Bash(find:*) Bash(gh repo view:*) Bash(gh pr checks:*) Read
 ---
 
-引数は名前付き（ `--target <ファイル・ディレクトリ・差分の範囲>` ）でも渡せる。位置で渡したときと同じに扱い、名前付きは順不同で渡してよい。
+引数は名前付き（ `--target <ファイル・ディレクトリ・差分の範囲>` ）でも渡せる。位置で渡したときと同じように扱い、名前付きは順不同で渡してよい。
 
 `$ARGUMENTS` で指定された対象 (省略時は `git diff HEAD` の対象ファイル) について、実装の変更に**テストが追随しているか**を点検してください。
 

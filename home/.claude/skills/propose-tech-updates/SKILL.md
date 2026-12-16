@@ -4,7 +4,7 @@ argument-hint: "[観点｜--focus <deps / ci / style / test>]（省略時は全�
 allowed-tools: Bash(gh release list:*) Bash(gh api:*) Bash(gh issue list:*) Bash(gh pr list:*) Bash(gh repo view:*) Bash(gh run list:*) Bash(gh run view:*) Bash(cat:*) Bash(ls:*) Bash(grep:*) Bash(python3:*) Bash(pnpm:*) Bash(npm:*) Bash(ax:*) Read Glob Grep WebFetch WebSearch Agent Skill mcp__context7__resolve-library-id mcp__context7__query-docs
 ---
 
-引数は名前付き（ `--focus <deps / ci / style / test>` ）でも渡せる。位置で渡したときと同じに扱い、名前付きは順不同で渡してよい。
+引数は名前付き（ `--focus <deps / ci / style / test>` ）でも渡せる。位置で渡したときと同じように扱い、名前付きは順不同で渡してよい。
 
 今いるリポジトリに**実際に役立つ改善だけ**を提案します。「新しいものの紹介」ではなく、**このコードベースのどこがどう変わるか**まで書けたものだけを出します。
 

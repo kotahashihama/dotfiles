@@ -4,7 +4,7 @@ argument-hint: "[対象｜--target <ファイル・ディレクトリ・差分�
 allowed-tools: Bash(git diff:*) Bash(git log:*) Bash(git show:*) Bash(git rev-parse:*) Bash(gh pr view:*) Bash(ls:*) Bash(grep:*) Read Grep Glob Agent AskUserQuestion Skill
 ---
 
-引数は名前付き（ `--target <ファイル・ディレクトリ・差分の範囲>` ）でも渡せる。位置で渡したときと同じに扱い、名前付きは順不同で渡してよい。
+引数は名前付き（ `--target <ファイル・ディレクトリ・差分の範囲>` ）でも渡せる。位置で渡したときと同じように扱い、名前付きは順不同で渡してよい。
 
 自分の差分を **must / imo / nits** の3段階で指摘します。**会話へ返すだけで、GitHub へは投稿しません。**
 

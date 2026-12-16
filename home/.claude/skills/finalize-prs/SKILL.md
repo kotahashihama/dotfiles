@@ -4,7 +4,7 @@ argument-hint: "[PR 番号 または URL｜--pr <PR 番号 または URL>｜リ�
 allowed-tools: Skill, Bash(git status:*) Bash(git branch:*) Bash(git diff:*) Bash(gh pr list:*) Bash(gh pr view:*) Bash(gh pr checks:*) Bash(gh run view:*) Bash(gh api:*) Bash(gh repo view:*) Bash(git rev-parse:*) Bash(git rev-list:*) Bash(git fetch:*) Bash(git worktree:*) Bash(git merge:*) Bash(go build:*) Bash(go test:*) Bash(task:*), Read EnterWorktree ExitWorktree
 ---
 
-引数は名前付き（ `--pr <PR 番号 または URL>` か `--repo <リポジトリ名>` ）でも渡せる。位置で渡したときと同じに扱い、名前付きは順不同で渡してよい。
+引数は名前付き（ `--pr <PR 番号 または URL>` か `--repo <リポジトリ名>` ）でも渡せる。位置で渡したときと同じように扱い、名前付きは順不同で渡してよい。
 
 自分の PR を仕上げるオーケストレーターです。個々のチェック・コミット・PR 説明の更新は既存のスキルに任せ、本スキルは順序と、対応が要るかの判断だけを持ちます。
 

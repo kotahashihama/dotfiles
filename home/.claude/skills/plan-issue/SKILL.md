@@ -4,7 +4,7 @@ argument-hint: "[課題キー または URL｜--issue <課題キー または UR
 allowed-tools: Skill Read Grep Glob WebFetch Bash(ax:*) mcp__context7__resolve-library-id mcp__context7__query-docs Bash(git grep:*) Bash(git log:*) Bash(git show:*) Bash(gh issue view:*) Bash(gh pr view:*) Bash(gh api:*) Bash(dig:*) Bash(curl -sI:*)
 ---
 
-引数は名前付き（ `--issue <課題キー または URL>` ）でも渡せる。位置で渡したときと同じに扱い、名前付きは順不同で渡してよい。
+引数は名前付き（ `--issue <課題キー または URL>` ）でも渡せる。位置で渡したときと同じように扱い、名前付きは順不同で渡してよい。
 
 課題を読んでから着手するまでの手順です。
 

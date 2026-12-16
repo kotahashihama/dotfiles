@@ -4,7 +4,7 @@ argument-hint: "[PR 番号 または URL｜--pr <PR 番号 または URL>]（省
 allowed-tools: Skill, Bash(gh pr view:*) Bash(gh repo view:*) Bash(gh api:*) Bash(gh run list:*) Bash(git branch:*) Bash(sleep:*) Bash(while:*)
 ---
 
-引数は名前付き（ `--pr <PR 番号 または URL>` ）でも渡せる。位置で渡したときと同じに扱い、名前付きは順不同で渡してよい。
+引数は名前付き（ `--pr <PR 番号 または URL>` ）でも渡せる。位置で渡したときと同じように扱い、名前付きは順不同で渡してよい。
 
 **`/request-ai-reviews` と `/resolve-ai-reviews` を一続きで回す**ラッパーです。1周は「 `/ai-review` 投稿 → ワークフロー完了待ち → 指摘があれば対応」。
 

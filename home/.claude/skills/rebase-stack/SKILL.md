@@ -5,7 +5,7 @@ allowed-tools: Bash(git status:*) Bash(git branch:*) Bash(git log:*) Bash(git re
 disable-model-invocation: true
 ---
 
-引数は名前付き（ `--stack <下段から上段へのブランチ…>` ）でも渡せる。位置で渡したときと同じに扱い、名前付きは順不同で渡してよい。
+引数は名前付き（ `--stack <下段から上段へのブランチ…>` ）でも渡せる。位置で渡したときと同じように扱い、名前付きは順不同で渡してよい。
 
 スタックの各段を下から順に rebase して push します。**単なる繰り返しではなく、段ごとに分岐の判定が要る**のがこの作業の本体です。
 

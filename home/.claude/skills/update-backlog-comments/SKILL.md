@@ -4,7 +4,7 @@ argument-hint: "[課題キー または URL｜--issue <課題キー または UR
 allowed-tools: Bash(gh pr view:*) Bash(gh pr list:*) Bash(gh api:*) Bash(git grep:*) Bash(git show:*) Bash(git log:*) Read
 ---
 
-引数は名前付き（ `--issue <課題キー または URL>` ）でも渡せる。位置で渡したときと同じに扱い、名前付きは順不同で渡してよい。
+引数は名前付き（ `--issue <課題キー または URL>` ）でも渡せる。位置で渡したときと同じように扱い、名前付きは順不同で渡してよい。
 
 **書き方の正本は `/format-post` です。** 量・流れ・表と図への畳み方・1文の長さは、あちらの `references/writing.md` に従う。**ここには写さない。**
 

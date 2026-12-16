@@ -4,7 +4,7 @@ argument-hint: "[PR 番号 または URL｜--pr <PR 番号 または URL>]（省
 allowed-tools: Bash(gh pr view:*) Bash(gh pr diff:*) Bash(gh api:*) Bash(gh repo view:*) Bash(git show:*) Bash(git log:*) Bash(git diff:*) Bash(git grep:*) Read Grep Glob
 ---
 
-引数は名前付き（ `--pr <PR 番号 または URL>` ）でも渡せる。位置で渡したときと同じに扱い、名前付きは順不同で渡してよい。
+引数は名前付き（ `--pr <PR 番号 または URL>` ）でも渡せる。位置で渡したときと同じように扱い、名前付きは順不同で渡してよい。
 
 PR に付いたレビューコメントを取得し、**1件ずつ意図を噛み砕いて、対応可否を判断できる状態**にします。
 

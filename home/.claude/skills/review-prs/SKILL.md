@@ -5,7 +5,7 @@ allowed-tools: Bash(gh api:*) Bash(gh pr view:*) Bash(gh pr diff:*) Bash(gh pr l
 disable-model-invocation: true
 ---
 
-引数は名前付き（ `--pr <PR 番号 または URL>` ）でも渡せる。位置で渡したときと同じに扱い、名前付きは順不同で渡してよい。
+引数は名前付き（ `--pr <PR 番号 または URL>` ）でも渡せる。位置で渡したときと同じように扱い、名前付きは順不同で渡してよい。
 
 **他の人が書いた PR** をレビューし、**総括コメント + インラインコメント**を1つのレビューとして GitHub へ投稿します。
 

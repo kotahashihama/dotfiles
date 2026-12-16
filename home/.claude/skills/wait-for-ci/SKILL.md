@@ -5,7 +5,7 @@ user-invocable: false
 allowed-tools: Bash(gh run list:*) Bash(gh run view:*) Bash(gh pr checks:*) Bash(gh pr view:*) Bash(git branch:*) Bash(sleep:*) Bash(while:*) Bash(until:*)
 ---
 
-引数は名前付き（ `--workflow <ワークフロー名>` か `--pr <PR 番号>` ）でも渡せる。位置で渡したときと同じに扱い、名前付きは順不同で渡してよい。
+引数は名前付き（ `--workflow <ワークフロー名>` か `--pr <PR 番号>` ）でも渡せる。位置で渡したときと同じように扱い、名前付きは順不同で渡してよい。
 
 GitHub Actions の完了を待ちます。**待てているつもりで待てていない**のがこのタスクの唯一かつ最大の失敗モードで、それを潰すのがこのスキルの目的です。
 
