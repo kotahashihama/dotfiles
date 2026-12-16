@@ -25,7 +25,7 @@
 
 **両方をセットで出す。** 総括だけだと該当箇所が辿れず、インラインだけだと**全体で何件あるか**が分からない。
 
-**1回の API 呼び出しにまとめる。** 個別に投げるとレビュアーに通知が指摘の件数だけ飛ぶ。例外はファイル単位のコメントだけで、レビュー作成 API に載らないため直後に別で投稿する（下記）。
+**1回の API 呼び出しにまとめる。** 個別に投げると PR の作成者に通知が指摘の件数だけ飛ぶ。例外はファイル単位のコメントだけで、レビュー作成 API に載らないため直後に別で投稿する（下記）。
 
 ```bash
 # payload.json: {"event":"COMMENT","body":"<総括>","comments":[{"path":"...","line":123,"side":"RIGHT","body":"<指摘>"}, ...]}
@@ -33,7 +33,7 @@ gh api repos/OWNER/REPO/pulls/<PR>/reviews -X POST --input payload.json \
   --jq '"投稿完了: review_id=\(.id) state=\(.state)"'
 ```
 
-- **`event` は `COMMENT` 固定。** `APPROVE` / `REQUEST_CHANGES` は**このスキルでは扱わない**（下記「承認は GitHub に書かず、見立てはユーザーへ渡す」）
+- **`event` は `COMMENT` 固定。** `APPROVE` / `REQUEST_CHANGES` は**このスキルでは扱わない**（下記「CI と approve は GitHub へ書かない」）
 - **本文は下記「コメント本文の書き方」に従う**（量・流れ・表と図・`suggestion` ）
 - **総括は短く、事実だけを書く**。**種別ごとの件数**を1〜3行。`must` だけを数えない。**CI・テストの結果は書かない**（下記「CI と approve は GitHub へ書かない」）
 - **インラインに置いた指摘を、総括で要約し直さない**（下記「総括に内訳を書かない」）
@@ -68,7 +68,7 @@ gh api repos/OWNER/REPO/pulls/<PR>/reviews -X POST --input payload.json \
   [iaio]
   1 件です
 
-  <!-- ✅ OK: 括弧を外して地の文にする。総括はこの 1 行で足りる -->
+  <!-- ✅ OK: 括弧を外して地の文にする。総括はこの1行で足りる -->
   iaio が 1 件です
   ```
 
@@ -208,7 +208,7 @@ gh api graphql -f query='mutation { minimizeComment(input: {subjectId: "<node_id
 
 **意見を述べる指摘は `[iaio]` （in AI opinion）にする。** リポジトリの規約が `[imo]` （in my opinion）を定義していても、**こちらは `[iaio]` を使う**。
 
-意見に当たるのは、今のままで目的は果たしているうえで、より良い手（書き方・方針・設計・テストの当て方）を勧めるものです。目的を果たしていないもの（直したと言った箇所がまだずれる）は意見ではなく `[must]` （ `review-code/references/severity.md` の冒頭）。
+意見に当たるのは、今のままで目的は果たしているうえで、より良い手（書き方・方針・設計・テストの当て方）を勧める指摘です。目的を果たしていないもの（直したと言った箇所がまだずれる）は意見ではなく `[must]` （ `review-code/references/severity.md` の冒頭）。
 
 目の前の問題に要らない改善（汎用化・防御・抽象化など）は `[must]` にしない。PR の範囲の中なら `[iaio]` にして本文の最後に「この PR で対応する必要はありません」を置き、範囲の外なら本体の手順2の表の `[fyi]` にする（ `solve_with_minimal_change.md` ）。
 
@@ -221,7 +221,7 @@ gh api graphql -f query='mutation { minimizeComment(input: {subjectId: "<node_id
 
 読み手が **prefix の時点で重みを判断できる**ようにするため。末尾の Note ブロックでも生成者は分かるが、一覧で prefix だけを追っているときには目に入らない。
 
-**語の説明は書かない。** テンプレートに無い語彙だが、**同じレビュアーへ何度も出すので毎回開くと邪魔になる**。
+**語の説明は書かない。** テンプレートに無い語彙だが、**同じ PR の作成者へ何度も出すので毎回開くと邪魔になる**。
 
 ```markdown
 <!-- ❌ NG: 括弧書きで毎回開く -->
