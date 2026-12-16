@@ -40,7 +40,7 @@
 | 2 | `/cognitive-rhythm-writing` を当てて緩急を直す。読み物には全部、報告には一部だけ当てる（下記） |
 | 2' | 2で足した演出を、`/japanese-tech-writing` の「演出の抑制」と「LLM っぽい表現の禁止」の2節だけで見直す（2を当てなかった文章では飛ばす） |
 | 3 | 本多式で読点と語順を直す（読点は下記「読点で息継ぎを作らない」、修飾語は `plain_language_explanation.md` の「修飾語の並べ方」） |
-| 4 | agy-review（ `~/.claude/scripts/agy-review-or-api.py` で、`/agy-skills:agy-review` と同じ指示を Gemini API の 3.8 Flash に送る）で、Claude とは別系統のモデルに全文を読ませ、日本語の不自然さ・指す先が決まらない語・どちらとも読める名前・矛盾して見える書き方を拾う。指摘は1件ずつ採るかを決め、読点と表記は本ルール群の規約を優先し、修正後の全文はそのまま使わない。採ったら、直した文に1〜3を当て直す |
+| 4 | agy-review（ `~/.claude/scripts/agy-review-or-api.py` で、`/agy-skills:agy-review` と同じ指示を、サブスクの枠が残っていれば agy の Gemini 4 Hydrogen で、切れていれば Gemini API の 3.8 Flash で流す）で、Claude とは別系統のモデルに全文を読ませ、日本語の不自然さ・指す先が決まらない語・どちらとも読める名前・矛盾して見える書き方を拾う。指摘は1件ずつ採るかを決め、読点と表記は本ルール群の規約を優先し、修正後の全文はそのまま使わない。採ったら、直した文に1〜3を当て直す |
 | 5 | `/yomiyasu:yomiyasu` で AI が書いたと分かる言い回しを直す（書き直した前後を同梱の `yomiyasu_check.py run` で突き合わせる）。書き直しは取捨選択し、2の拍を均すものと、3で直した読点・語順を戻すものは採らない |
 
 | 通す | 通さない |
@@ -221,7 +221,7 @@
 
 - `/japanese-tech-writing` （日本語技術文書の文章規範）: 文体の正本。演出・強調・空句・翻訳調・冗長・段落の構成・見出しはあちら。本ルールは残りと、いつ通すかを持つ
 - `/cognitive-rhythm-writing` （説明文に緩急を付ける）: 2段目。読み物には全部、報告には話題テストと要点の1行だけを当てる。いつ当てるかは本ルール、どう書くかはあちら
-- agy-review（ `/agy-skills:agy-review` の指示を、`~/.claude/scripts/agy-review-or-api.py` で Gemini API の 3.8 Flash に送って別の目で読ませる）: 4段目。指摘の採否はこちらの基準で決め、読点と表記は本ルール群の規約を優先する
+- agy-review（ `/agy-skills:agy-review` の指示を、`~/.claude/scripts/agy-review-or-api.py` で、サブスクの枠が残っていれば agy の Gemini 4 Hydrogen で、切れていれば Gemini API の 3.8 Flash で流して別の目で読ませる）: 4段目。指摘の採否はこちらの基準で決め、読点と表記は本ルール群の規約を優先する
 - `/yomiyasu:yomiyasu` （AI が書いたと分かる言い回しを直す）: 5段目。書き直しの採否はこちらの基準で決め、表記は本ルール群の規約を優先する
 - `base_records_on_measurements.md` （記録は実測に基づける）: 断定と推定の語尾の使い分けはあちらが定める
 - `concise_first_then_detail.md` （簡潔に）: あちらはどう畳むか、本ルールは文体と、そもそも足すかどうか
