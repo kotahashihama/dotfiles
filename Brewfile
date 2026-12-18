@@ -184,8 +184,6 @@ cask "antigravity"
 cask "antigravity-cli"
 # Application uninstaller
 cask "appcleaner"
-# Chromium based browser
-cask "arc"
 # Electronics prototyping platform
 cask "arduino-ide"
 # 3D model slicing software for 3D printers
@@ -320,8 +318,6 @@ cask "wechat"
 cask "whatsapp"
 # Drag and drop utility
 cask "yoink"
-# Gecko based web browser
-cask "zen"
 # Video communication and virtual meeting platform
 cask "zoom"
 mas "LINE", id: 539883307
