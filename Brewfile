@@ -207,8 +207,6 @@ cask "claude-code@latest"
 cask "cleanshot"
 # Clipboard extension app
 cask "clipy"
-# Ghostty-based terminal with vertical tabs and notifications for AI coding agents
-cask "cmux"
 # OpenAI's coding agent that runs in your terminal
 cask "codex"
 # Write, edit, and chat about your code with AI
@@ -249,10 +247,6 @@ cask "graphiql"
 cask "grok-bot"
 # Tool to optimise images to a smaller size
 cask "imageoptim"
-# Terminal emulator as alternative to Apple's Terminal app
-cask "iterm2"
-# Agent-centric IDE with spec-driven development
-cask "kiro"
 # Provides updates to various Microsoft products
 cask "microsoft-auto-update"
 # Multi-platform web browser
@@ -281,8 +275,6 @@ cask "postman"
 cask "processing"
 # Control your tools with a few keystrokes
 cask "raycast"
-# MySQL/MariaDB database management
-cask "sequel-ace"
 # Plugin for AWS CLI to start and end sessions that connect to managed instances
 cask "session-manager-plugin"
 # Team communication and collaboration software
@@ -310,8 +302,6 @@ cask "visual-studio-code"
 # Access etextbooks
 cask "vitalsource-bookshelf"
 # Rust-based terminal
-# Video communication and virtual meeting platform
-cask "webex"
 # Free messaging and calling application
 cask "wechat"
 # Native desktop client for WhatsApp

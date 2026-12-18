@@ -29,9 +29,6 @@ eval "$(atuin init zsh --disable-up-arrow)"
 export CARAPACE_BRIDGES='zsh,fish,bash'
 source <(carapace _carapace zsh)
 
-# Kiro
-[[ "$TERM_PROGRAM" == "kiro" ]] && . "$(kiro --locate-shell-integration-path zsh)"
-
 # clauth
 # 補完ファイルは #compdef 形式なので、source だけでは登録されない（compdef で結ぶ）。
 # fpath へ置く手は compinit -C のキャッシュに入るまで効かないので採らない
