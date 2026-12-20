@@ -93,6 +93,8 @@ MCP・サブエージェント・権限の禁止・フック・プラグイン�
 | `~/.claude.json` の `mcpServers` | `~/.codex/config.toml` の目印付きの区画 | `~/.gemini/config/mcp_config.json` |
 | `~/.claude/agents/*.md` | `~/.codex/agents/<名前>.toml` | `~/.gemini/config/agents/<名前>.md` |
 | `settings.json` の `permissions.deny`（ `Bash(...)` だけ） | `~/.codex/rules/claude-code.rules` | `~/.gemini/antigravity-cli/settings.json` の `permissions.deny` |
+| `settings.json` の `permissions.allow`（ `Bash(...)` と MCP の道具） | `~/.codex/rules/claude-code.rules`（ `Bash(...)` だけ） | `~/.gemini/antigravity-cli/settings.json` の `permissions.allow` |
+| `settings.json` の `permissions.defaultMode`（ `auto` ） | `~/.codex/config.toml` の先頭の `approvals_reviewer = "auto_review"` | `~/.gemini/antigravity-cli/settings.json` の `agentMode: "auto"`（サンドボックスが無い環境では既定のモードで動く） |
 | スクリプトの `HOOKS` に挙げたフック | `~/.codex/hooks.json` | `~/.gemini/config/hooks.json` の `claude-code` |
 | 有効なプラグインのうち、スキルか MCP を持つもの | `codex plugin add` | `agy plugin import` |
 
@@ -107,7 +109,7 @@ MCP・サブエージェント・権限の禁止・フック・プラグイン�
 | 渡さないもの | 理由 |
 | --- | --- |
 | MCP の環境変数とヘッダーの値 | 秘匿値を写さない。Codex には変数名の参照（ `env_vars` ）で渡し、Antigravity には環境変数を持つサーバーを生成しない |
-| 権限の許可（ `allow` ） | ツールごとに意味が1対1で対応しない |
+| MCP の許可のうち、道具の名前の途中に `*` があるもの（ `get_*` ） | Antigravity は道具の名前そのものか、サーバー全体しか書けない。Codex の規則はコマンドだけ |
 | Claude Code 専用のプラグイン（LSP・画面の表示・Codex を呼ぶ橋渡し） | ほかのツールで動かない。スキルも MCP も持たないものは自動で外れ、両方を持つものはスクリプトの `PLUGIN_EXCLUDE` で外す |
 | 秘匿値を伏せるフック（Codex だけ） | Codex は出力の書き換えにまだ対応していない。Antigravity でも、失敗したコマンドのエラー欄（ `error` ）は書き換えられないので伏せられない |
 

@@ -11,6 +11,8 @@ home/.claude/rules/agent_config.md の「指示・ルール・スキル以外の
 | ~/.claude.json の mcpServers | ~/.codex/config.toml の生成用の区画 | ~/.gemini/config/mcp_config.json |
 | ~/.claude/agents/*.md | ~/.codex/agents/<名前>.toml | ~/.gemini/config/agents/<名前>.md |
 | settings.json の permissions.deny（ Bash(...) ） | ~/.codex/rules/claude-code.rules | ~/.gemini/antigravity-cli/settings.json の permissions.deny |
+| settings.json の permissions.allow（ Bash(...) と MCP の道具） | ~/.codex/rules/claude-code.rules（ Bash だけ） | ~/.gemini/antigravity-cli/settings.json の permissions.allow |
+| settings.json の permissions.defaultMode | ~/.codex/config.toml の先頭の approvals_reviewer | ~/.gemini/antigravity-cli/settings.json の agentMode |
 | 下の HOOKS に挙げたフック | ~/.codex/hooks.json | ~/.gemini/config/hooks.json の "claude-code" |
 | 有効なプラグインのうち、スキルか MCP を持つもの | codex plugin add（入っていないものだけ） | agy plugin import（入っていないか、バージョンが違うものだけ） |
 
@@ -134,6 +136,21 @@ def codex_mcp():
     write(path, new)
 
 
+def codex_top():
+    """TOML の一番上に置くキー（表の後ろに書くと、その表の中のキーになる）"""
+    path = HOME / ".codex" / "config.toml"
+    text = path.read_text() if path.exists() else ""
+    begin, end = f"# >>> {MARK}（先頭）\n", "# <<< claude-code から生成（先頭）\n"
+    outside = re.sub(re.escape(begin) + r".*?" + re.escape(end), "", text, flags=re.S)
+    lines = []
+    # Claude Code の auto（分類器が承認を判断する）に当たるのは、Codex の自動の審査
+    reviewer = "auto_review" if permissions().get("defaultMode") == "auto" else "user"
+    if not re.search(r"^approvals_reviewer\s*=", outside.split("\n[", 1)[0], re.M):
+        lines.append(f"approvals_reviewer = {toml_str(reviewer)}")
+    body = begin + "".join(l + "\n" for l in lines) + end
+    write(path, body + outside.lstrip("\n"))
+
+
 def agy_mcp():
     path = HOME / ".gemini" / "config" / "mcp_config.json"
     state_path = HOME / ".gemini" / "config" / ".claude-code-sync.json"
@@ -206,24 +223,50 @@ def agy_agents():
 
 
 # ---------------------------------------------------------------- 権限（禁止だけ）
-def deny_prefixes():
-    s = read_json(CLAUDE / "settings.json", {})
+def permissions():
+    return read_json(CLAUDE / "settings.json", {}).get("permissions", {})
+
+
+def bash_prefixes(kind):
+    """permissions.<kind> のうち Bash(コマンド:*) のコマンドの部分"""
     out = []
-    for rule in s.get("permissions", {}).get("deny", []):
+    for rule in permissions().get(kind, []):
         m = re.fullmatch(r"Bash\((.+?)(?::\*)?\)", rule)
         if m:
             out.append(m.group(1).strip())
-        else:
+    return out
+
+
+def deny_prefixes():
+    for rule in permissions().get("deny", []):
+        if not rule.startswith("Bash("):
             warnings.append(f"権限の禁止 {rule}: Bash のコマンド以外は読み替えない")
+    return bash_prefixes("deny")
+
+
+def agy_mcp_allows():
+    """MCP の許可を Antigravity の mcp(サーバー/道具) へ。Antigravity は道具の名前そのものか、サーバー全体しか書けない"""
+    out = []
+    for rule in permissions().get("allow", []):
+        if not rule.startswith("mcp__"):
+            continue
+        m = re.fullmatch(r"mcp__(?:plugin_)?(.+?)__(.+)", rule)
+        if not m or ("*" in m.group(2) and m.group(2) != "*"):
+            warnings.append(f"権限の許可 {rule}: Antigravity に同じ範囲の書き方が無いので写さない")
+            continue
+        out.append(f"mcp({m.group(1)}/{m.group(2)})")
     return out
 
 
 def codex_rules():
-    lines = [f"# {MARK}: ~/.claude/settings.json の permissions.deny", ""]
+    lines = [f"# {MARK}: ~/.claude/settings.json の permissions.deny と allow", ""]
     for prefix in deny_prefixes():
         lines.append("prefix_rule(\n    pattern = [" + ", ".join(toml_str(t) for t in prefix.split()) + "],\n"
                      '    decision = "forbidden",\n'
                      f"    justification = {toml_str('Claude Code の設定で禁止しているコマンド: ' + prefix)},\n)")
+    for prefix in bash_prefixes("allow"):
+        lines.append("prefix_rule(\n    pattern = [" + ", ".join(toml_str(t) for t in prefix.split()) + "],\n"
+                     '    decision = "allow",\n)')
     write(HOME / ".codex" / "rules" / "claude-code.rules", "\n".join(lines) + "\n")
 
 
@@ -232,12 +275,18 @@ def agy_permissions():
     state_path = HOME / ".gemini" / "config" / ".claude-code-sync.json"
     state = read_json(state_path, {})
     conf = read_json(path, {})
-    deny = conf.setdefault("permissions", {}).setdefault("deny", [])
-    deny[:] = [d for d in deny if d not in state.get("deny", [])]
-    made = [f"command({p})" for p in deny_prefixes()]
-    deny.extend(d for d in made if d not in deny)
+    perms = conf.setdefault("permissions", {})
+    for kind, made in (("deny", [f"command({p})" for p in deny_prefixes()]),
+                       ("allow", [f"command({p})" for p in bash_prefixes("allow")] + agy_mcp_allows())):
+        lst = perms.setdefault(kind, [])
+        lst[:] = [d for d in lst if d not in state.get(kind, [])]  # 前回生成した分を外してから入れ直す
+        lst.extend(d for d in made if d not in lst)
+        state[kind] = made
+    # Claude Code の承認のモードに合わせる。auto はサンドボックスが無い環境では default で動く
+    mode = {"auto": "auto", "acceptEdits": "accept-edits", "plan": "plan", "default": ""}.get(permissions().get("defaultMode", ""))
+    if mode is not None:
+        conf["agentMode"] = mode
     write(path, json.dumps(conf, ensure_ascii=False, indent=2) + "\n")
-    state["deny"] = made
     write(state_path, json.dumps(state, ensure_ascii=False, indent=2) + "\n")
 
 
@@ -360,7 +409,7 @@ def shutil_which(cmd):
 
 
 def main():
-    for fn in (codex_mcp, agy_mcp, codex_agents, agy_agents, codex_rules, agy_permissions, codex_hooks, agy_hooks, agy_plugins, codex_plugins):
+    for fn in (codex_top, codex_mcp, agy_mcp, codex_agents, agy_agents, codex_rules, agy_permissions, codex_hooks, agy_hooks, agy_plugins, codex_plugins):
         section(fn)
     print(f"Codex と Antigravity の設定の生成: 書き換えた {len(changed)} 件" + (f"（{', '.join(changed)}）" if changed else ""))
     for w in warnings:
