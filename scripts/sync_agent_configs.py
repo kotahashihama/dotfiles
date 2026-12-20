@@ -228,34 +228,78 @@ def permissions():
 
 
 def bash_prefixes(kind):
-    """permissions.<kind> のうち Bash(コマンド:*) のコマンドの部分"""
+    """permissions.<kind> のうち Bash(...) のコマンドの部分。写した先ではどれも前方一致になる。
+
+    許可は、前方一致の Bash(コマンド:*) だけを写す。完全一致の Bash(コマンド) を前方一致として写すと、
+    後ろに何を付けても通る形に広がるので写さない。途中に * のあるものも同じ範囲にできないので写さない。
+    禁止は、完全一致も前方一致として写す（広く止める側にずれるだけなので、閉じたまま）。
+    """
     out = []
     for rule in permissions().get(kind, []):
-        m = re.fullmatch(r"Bash\((.+?)(?::\*)?\)", rule)
-        if m:
-            out.append(m.group(1).strip())
+        m = re.fullmatch(r"Bash\((.+?)(:\*)?\)", rule)
+        if not m:
+            continue
+        cmd, wildcard = m.group(1).strip(), bool(m.group(2))
+        if kind == "allow" and (not wildcard or "*" in cmd):
+            warnings.append(f"権限の許可 {rule}: 前方一致の Bash(...:*) ではないので写さない（写した先で範囲が広がる）")
+            continue
+        out.append(cmd)
     return out
 
 
 def deny_prefixes():
     for rule in permissions().get("deny", []):
-        if not rule.startswith("Bash("):
-            warnings.append(f"権限の禁止 {rule}: Bash のコマンド以外は読み替えない")
+        if not rule.startswith(("Bash(", "mcp__")):
+            warnings.append(f"権限の禁止 {rule}: Bash のコマンドと MCP の道具以外は読み替えない")
     return bash_prefixes("deny")
 
 
-def agy_mcp_allows():
-    """MCP の許可を Antigravity の mcp(サーバー/道具) へ。Antigravity は道具の名前そのものか、サーバー全体しか書けない"""
-    out = []
-    for rule in permissions().get("allow", []):
+def agy_mcp_servers():
+    """Antigravity にある MCP のサーバー: {Claude Code の道具名の中のサーバーの部分（小文字）: Antigravity のサーバー名}
+
+    Claude Code は mcp__<サーバー>__<道具> と mcp__plugin_<プラグイン>_<サーバー>__<道具>、Antigravity は
+    設定のサーバー名と <プラグインのフォルダ名>_<サーバー> で呼ぶ。名前を推測すると別のサーバーを指しうるので、
+    実在する名前から引く
+    """
+    out = {}
+    for name in read_json(HOME / ".gemini" / "config" / "mcp_config.json", {}).get("mcpServers", {}):
+        out[name.lower()] = name
+    for d in (HOME / ".gemini" / "config" / "plugins").glob("*/"):
+        conf = read_json(d / "mcp_config.json", {})
+        for server in conf.get("mcpServers", conf):
+            out[f"plugin_{d.name.lower()}_{server.lower()}"] = f"{d.name}_{server}"
+    return out
+
+
+def agy_mcp_rules(kind):
+    """MCP の許可・禁止を Antigravity の mcp(サーバー/道具) へ。写せなかった禁止のサーバー（Claude Code 側の名前）も返す"""
+    servers = agy_mcp_servers()
+    out, unmapped = [], set()
+    for rule in permissions().get(kind, []):
         if not rule.startswith("mcp__"):
             continue
-        m = re.fullmatch(r"mcp__(?:plugin_)?(.+?)__(.+)", rule)
-        if not m or ("*" in m.group(2) and m.group(2) != "*"):
-            warnings.append(f"権限の許可 {rule}: Antigravity に同じ範囲の書き方が無いので写さない")
+        rest = rule[len("mcp__"):]
+        hits = [k for k in servers if rest.lower().startswith(k + "__")]
+        tool = rest[len(hits[0]) + 2:] if len(hits) == 1 else ""
+        # Antigravity は道具の名前そのものか、サーバー全体（ * ）しか書けない
+        if len(hits) != 1 or ("*" in tool and tool != "*"):
+            warnings.append(f"権限の{'許可' if kind == 'allow' else '禁止'} {rule}: Antigravity で同じ範囲を書けないので写さない")
+            if kind == "deny":
+                unmapped.add(rest.split("__")[0].lower())
             continue
-        out.append(f"mcp({m.group(1)}/{m.group(2)})")
-    return out
+        out.append(f"mcp({servers[hits[0]]}/{tool})")
+    return out, unmapped
+
+
+def agy_mcp_allows():
+    """許可は、写せなかった禁止と同じサーバーのものを外す（許可だけが残って、止めたいものが通るのを防ぐ）"""
+    _, blocked = agy_mcp_rules("deny")
+    servers = agy_mcp_servers()
+    allows, _ = agy_mcp_rules("allow")
+    # 比べるのは Claude Code 側の名前。写した先の名前（ Figma_figma ）は禁止の側に無い
+    blocked_agy = {servers[b] for b in blocked if b in servers}
+    return [a for a in allows if not any(a.startswith(f"mcp({b}/") for b in blocked_agy)
+            and not any(a.lower().startswith(f"mcp({b}") for b in blocked)]
 
 
 def codex_rules():
@@ -276,7 +320,7 @@ def agy_permissions():
     state = read_json(state_path, {})
     conf = read_json(path, {})
     perms = conf.setdefault("permissions", {})
-    for kind, made in (("deny", [f"command({p})" for p in deny_prefixes()]),
+    for kind, made in (("deny", [f"command({p})" for p in deny_prefixes()] + agy_mcp_rules("deny")[0]),
                        ("allow", [f"command({p})" for p in bash_prefixes("allow")] + agy_mcp_allows())):
         lst = perms.setdefault(kind, [])
         lst[:] = [d for d in lst if d not in state.get(kind, [])]  # 前回生成した分を外してから入れ直す
