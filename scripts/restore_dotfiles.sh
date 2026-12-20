@@ -118,10 +118,10 @@ if [ -z "$DRY_RUN" ] && [ -d "$DOTFILES_DIR/.git" ] && [ -f ~/.config/git/mainte
     || echo "⚠️  git maintenance start に失敗しました。dotfiles のリポジトリで手で流してください"
 fi
 
-# Codex にも同じスキルを渡す。~/.claude/skills/ の各スキルへ ~/.agents/skills/ からリンクを張る
+# Codex と Antigravity にも同じルールとスキルを渡す（ ~/.agents/skills/・~/.gemini/config/rules ）
 if [ -z "$DRY_RUN" ]; then
-  bash "$DOTFILES_DIR/scripts/link_agents_skills.sh" \
-    || echo "⚠️  ~/.agents/skills へのリンクに失敗しました。scripts/link_agents_skills.sh を手で流してください"
+  bash "$DOTFILES_DIR/scripts/link_agent_assets.sh" \
+    || echo "⚠️  エージェントの資産のリンクに失敗しました。scripts/link_agent_assets.sh を手で流してください"
 fi
 
 if [ -n "$DRY_RUN" ]; then

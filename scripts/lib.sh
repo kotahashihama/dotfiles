@@ -46,6 +46,7 @@ PARTIAL_DIRS='.claude
 .config
 .codex
 .cursor
+.gemini
 Library
 Library/Application Support
 Library/Application Support/Cursor

@@ -1,0 +1,10 @@
+#!/bin/sh
+#
+# ルールやスキルを足したり消したりしたら、各エージェントが読む場所へのリンクも追随させる。
+# 何度流しても同じ結果になる（ scripts/link_agent_assets.sh ）。失敗しても git の操作は止めない。
+#
+# worktree の中では何もしない。リンクが worktree の側へ張り替わり、worktree を消すとルールとスキルが読めなくなるため
+[ "$(git rev-parse --path-format=absolute --git-dir)" = "$(git rev-parse --path-format=absolute --git-common-dir)" ] || exit 0
+REPO_ROOT=$(git rev-parse --show-toplevel)
+bash "$REPO_ROOT/scripts/link_agent_assets.sh" >/dev/null 2>&1 || echo "⚠️  エージェントの資産のリンクに失敗しました。scripts/link_agent_assets.sh を手で流してください" >&2
+exit 0

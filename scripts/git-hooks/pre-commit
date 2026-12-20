@@ -31,7 +31,7 @@ holder='(xxx|XXX|your[-_]|dummy|sample|example|changeme|CHANGEME|REDACTED|placeh
 for f in $staged; do
   [ -f "$f" ] || continue
   if git show ":$f" 2>/dev/null | grep -qaE "$creds"; then
-    echo "✗ 認証情報らしき文字列: $f" >&2
+    echo "✗ 認証情報らしき文字列: ${f}" >&2
     fail=1
   fi
 done
@@ -44,7 +44,7 @@ for f in $staged; do
     hit=$(git show ":$f" 2>/dev/null | grep -aE "$dburl" | grep -avE "$holder" | head -1)
   fi
   if [ -n "$hit" ]; then
-    echo "✗ 認証情報らしき値: $f" >&2
+    echo "✗ 認証情報らしき値: ${f}" >&2
     fail=1
   fi
 done
@@ -59,7 +59,7 @@ if [ -f "$PATTERNS" ]; then
       [ -f "$f" ] || continue
       hits=$(git show ":$f" 2>/dev/null | grep -oaiE "$joined" | sort -u | tr '\n' ' ')
       if [ -n "$hits" ]; then
-        echo "✗ 非公開の固有名 ($hits): $f" >&2
+        echo "✗ 非公開の固有名 ($hits): ${f}" >&2
         fail=1
       fi
     done
@@ -95,5 +95,31 @@ if echo "$staged" | grep -qx "$SETTINGS"; then
     echo "⚠️  jq がありません。マーケットプレイスの自動更新の検査を飛ばします" >&2
   fi
 fi
+
+# 4) ルールのフロントマター（ home/.claude/rules/agent_config.md の「ルールのフロントマター」）
+#
+# Antigravity は trigger の無いルールを黙って捨てる。model_decision のルールは description が
+# 一覧に出るので、1行目の見出しと同じ文にそろえる（見出しだけ直して説明が古くなるのを止める）
+for f in $(printf '%s\n' "$staged" | grep -E '^home/\.claude/rules/[^/]+\.md$'); do
+  content=$(git show ":$f") || continue
+  fm=$(printf '%s\n' "$content" | awk 'NR==1 && $0!="---"{exit} NR>1 && $0=="---"{exit} NR>1{print}')
+  trigger=$(printf '%s\n' "$fm" | sed -n 's/^trigger: *//p')
+  case $trigger in
+    always_on|glob|manual) ;;
+    model_decision)
+      desc=$(printf '%s\n' "$fm" | sed -n 's/^description: *"\{0,1\}\(.*\)"\{0,1\}$/\1/p' | sed 's/"$//')
+      heading=$(printf '%s\n' "$content" | sed -n 's/^# //p' | head -1)
+      if [ "$desc" != "$heading" ]; then
+        echo "✗ description が見出しと違います: ${f}" >&2
+        echo "  description: $desc" >&2
+        echo "  見出し:      $heading" >&2
+        exit 1
+      fi ;;
+    *)
+      echo "✗ trigger が無いか、知らない値です: ${f}（ trigger: ${trigger:-なし} ）" >&2
+      echo "  Antigravity はこのルールを捨てます。model_decision と description（見出しと同じ文）を足してください" >&2
+      exit 1 ;;
+  esac
+done
 
 exit 0

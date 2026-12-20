@@ -131,8 +131,13 @@ hook() {
 # ダミーの資格情報。リテラルで置くと、このファイル自身がフックに引っかかる
 printf 'AKIA%s\n' '1234567890ABCDEF' > home/.claude/rules/__v1.md
 check "認証情報でブロック" "$(hook home/.claude/rules/__v1.md)" "1"
-printf '# 普通の内容\n' > home/.claude/rules/__v3.md
+printf -- '---\ntrigger: model_decision\ndescription: "普通の内容"\n---\n\n# 普通の内容\n' > home/.claude/rules/__v3.md
 check "正常なものは通す"   "$(hook home/.claude/rules/__v3.md)" "0"
+# ルールのフロントマター（Antigravity は trigger の無いルールを捨て、description を一覧に出す）
+printf '# 普通の内容\n' > home/.claude/rules/__v4.md
+check "trigger の無いルールでブロック" "$(hook home/.claude/rules/__v4.md)" "1"
+printf -- '---\ntrigger: model_decision\ndescription: "古い見出し"\n---\n\n# 新しい見出し\n' > home/.claude/rules/__v5.md
+check "description が見出しと違うルールでブロック" "$(hook home/.claude/rules/__v5.md)" "1"
 
 echo "── 8-b. commit-msg フック ──"
 # 固有名はパターンの1行目を使う。リテラルで書くと、このファイル自身が公開側に固有名を持つ
