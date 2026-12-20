@@ -177,8 +177,6 @@ cask "1password-cli"
 cask "alt-tab"
 # Photo storage and sharing service
 cask "amazon-photos"
-# AI dictation app
-cask "amical"
 # Agent orchestration platform
 cask "antigravity"
 cask "antigravity-cli"
