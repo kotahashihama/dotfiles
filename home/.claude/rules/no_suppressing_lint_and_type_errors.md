@@ -1,6 +1,8 @@
 ---
 paths:
   - "**/*.{ts,tsx,js,jsx,mjs,cjs,vue,svelte,go,py,rb,sh,bash,zsh,sql,tf,hcl,rs,swift,kt,java,php,yml,yaml,toml}"
+trigger: glob
+globs: "**/*.ts, **/*.tsx, **/*.js, **/*.jsx, **/*.mjs, **/*.cjs, **/*.vue, **/*.svelte, **/*.go, **/*.py, **/*.rb, **/*.sh, **/*.bash, **/*.zsh, **/*.sql, **/*.tf, **/*.hcl, **/*.rs, **/*.swift, **/*.kt, **/*.java, **/*.php, **/*.yml, **/*.yaml, **/*.toml"
 ---
 
 # lint と型のエラーを抑制して回避しない

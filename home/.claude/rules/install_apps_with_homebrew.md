@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: "アプリと CLI は Homebrew で入れ、Brewfile へ足す"
+---
+
 # アプリと CLI は Homebrew で入れ、Brewfile へ足す
 
 Mac に入れるアプリと CLI は、Homebrew の cask と formula で入れてください。入れたら dotfiles の `Brewfile` にも対応する行を足します。

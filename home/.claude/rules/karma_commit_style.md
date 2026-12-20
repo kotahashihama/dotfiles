@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: "コミットメッセージは Karma スタイルで書く"
+---
+
 # コミットメッセージは Karma スタイルで書く
 
 `git commit` のメッセージは Karma（Conventional Commits 系）スタイルで書いてください。

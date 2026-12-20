@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: "パッケージのスクリプトは run を省いて書く"
+---
+
 # パッケージのスクリプトは run を省いて書く
 
 `package.json` のスクリプトを呼ぶコマンドは、`pnpm run lint` ではなく `pnpm lint` と書いてください。

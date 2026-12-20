@@ -257,6 +257,8 @@ auto memory（ `~/.claude/projects/<project>/memory/` ）は**自分が書く学
 | ツール実行に反応させたい自動処理 | `settings.json` の `hooks` |
 | 知っていれば判断が変わる前提 | `AGENTS.md` |
 
+**ルールには Antigravity 用の `trigger` も書く。** `paths` の無いグローバルのルールは `trigger: model_decision` と、1行目の見出しと同じ文の `description`、`paths` 付きは `trigger: glob` と `globs` にする。書き方は `agent_config.md` の「ルールのフロントマター」にあり、dotfiles の `pre-commit` が抜けを止める
+
 **プロジェクトのルールは `paths` で絞れる。** 特定のディレクトリやファイル種別でだけ効かせたいなら frontmatter に書く。グローバルルールでも、作業中のリポジトリのファイルに合わせるパターンなら効く（ `rule_conventions.md` ）。
 
 ### 重複を見つけたら、効かせたい範囲で寄せる

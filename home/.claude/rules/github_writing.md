@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: "GitHub へ投稿する文章の書き方"
+---
+
 # GitHub へ投稿する文章の書き方
 
 PR 説明・コメント・レビュー返信・issue へ書く文章の書き方をまとめています。アノテーションの節と帰属の節は、課題管理ツールのコメントにも当てます。生成者表示は `github_note_generated_by_claude.md` が持ちます。

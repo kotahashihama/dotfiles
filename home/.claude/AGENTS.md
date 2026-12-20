@@ -19,7 +19,7 @@
 
 ## Claude Code 以外のエージェントへ
 
-この指示は Claude Code を基準に書いている。ルールの実体は `~/.claude/rules/*.md` にあり、Claude Code は自動で読み込むが、ほかのエージェントは読み込まない。**作業を始める前に、作業に関わるルールを開いて従う。** 先頭に `paths` があるルールはそれに合うファイルを扱うときだけ従えばよい。スキルは `~/.agents/skills/` から使える（実体は `~/.claude/skills/` ）。
+この指示は Claude Code を基準に書いている。ルールの実体は `~/.claude/rules/*.md` にあり、Claude Code は自動で読み込む。Antigravity は `~/.gemini/config/rules` からルールのパスと説明の一覧を受け取るが、本文は読み込まない。Codex は一覧も受け取らない。**作業を始める前に、作業に関わるルールを開いて従う。** 先頭に `paths`（Antigravity では `globs` ）があるルールは、それに合うファイルを扱うときだけ従えばよい。スキルは `~/.agents/skills/` から使える（実体は `~/.claude/skills/` ）。
 
 ルールとスキルには Claude Code の仕組みの名前が出てくる。手元に同じものが無ければ次のように読み替える。
 
@@ -41,7 +41,7 @@
 
 | 置き場 | 役割 | いつ読まれるか |
 | --- | --- | --- |
-| `AGENTS.md` | 全プロジェクト共通の前提。Claude Code は上の階層の `.claude/AGENTS.md` として、Codex は `~/.codex/AGENTS.md` から読む | **毎セッション全文**（ホームの下で開いたとき） |
+| `AGENTS.md` | 全プロジェクト共通の前提。Claude Code は上の階層の `.claude/AGENTS.md` として、Antigravity は `~/.gemini/GEMINI.md` から、Codex は `~/.codex/AGENTS.md` から読む | **毎セッション全文**（ホームの下で開いたとき） |
 | `rules/*.md` | 振る舞いの規約。コミット・レビュー・報告の仕方 | **毎セッション全文**（ `paths` 付きは合うファイルを扱ったときだけ） |
 | `skills/<name>/SKILL.md` | 手順書。複数ステップの作業 | 呼ばれたときだけ |
 | `references/*.md` | ルールから移した、場面が限られる手順と実例。ルールが普通のパスで指す（ `rules/` の下に置くとサブフォルダまで常に読まれるので、外に置く） | ルールに指された場面で開いたときだけ |

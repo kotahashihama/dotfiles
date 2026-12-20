@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: "PR を作るときは ship-pr を入口にする"
+---
+
 # PR を作るときは ship-pr を入口にする
 
 新しく PR を作る場面では、`/create-pr` ではなく `/ship-pr` を呼んでください。
