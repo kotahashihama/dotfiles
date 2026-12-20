@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Claude Code 用のフックを、Codex と Antigravity からも呼べるように入出力を読み替える。
+
+使い方: cross-agent-adapter.py <codex|antigravity> <フックのスクリプト>
+
+フックの本体は Claude Code の入出力の形で1本だけ書き、ほかのツールにはこれを挟んで渡す
+（ home/.claude/rules/agent_config.md 、生成は scripts/sync_agent_configs.py ）。
+
+| ツール | 入力 | 出力 |
+| --- | --- | --- |
+| Codex | Claude Code とほぼ同じ。tool_response が文字列のことがあるので、stdout を持つオブジェクトへ包む | そのまま返す。ただし未対応の updatedToolOutput は外す |
+| Antigravity | toolCall.name・toolCall.args.CommandLine などの camelCase を、tool_name・tool_input.command へ | 止めるときは exit 0 と {"decision": "deny"}。PostToolUse の注意書きは出力の末尾へ付け足す |
+
+Antigravity は、フックが落ちると何もしなかったものとして先へ進む（fail open）。
+読み替えに失敗したときも同じく素通りさせ、Claude Code 側のフックの判定だけを渡す。
+"""
+import json
+import subprocess
+import sys
+
+# Antigravity の道具名を、Claude Code のフックが matcher で見ている名前へ
+AGY_TOOLS = {"run_command": "Bash"}
+
+
+def run(script, payload):
+    cmd = ["python3", script] if script.endswith(".py") else ["bash", script]
+    p = subprocess.run(cmd, input=json.dumps(payload), capture_output=True, text=True, timeout=25)
+    out = None
+    if p.stdout.strip():
+        try:
+            out = json.loads(p.stdout)
+        except ValueError:
+            out = None
+    return p.returncode, out, p.stderr.strip()
+
+
+def codex(src, script):
+    payload = dict(src)
+    if isinstance(payload.get("tool_response"), str):
+        payload["tool_response"] = {"stdout": payload["tool_response"], "stderr": ""}
+    rc, out, err = run(script, payload)
+    if rc == 2:
+        sys.stderr.write(err + "\n")
+        sys.exit(2)
+    if isinstance(out, dict):
+        hso = out.get("hookSpecificOutput")
+        if isinstance(hso, dict):
+            # Codex はまだ出力の書き換えに対応しておらず、返すとフックの失敗として扱う
+            hso.pop("updatedToolOutput", None)
+            hso.pop("updatedMCPToolOutput", None)
+        print(json.dumps(out, ensure_ascii=False))
+
+
+def antigravity(src, script):
+    event = src.get("hookEventName", "")
+    call = src.get("toolCall") or {}
+    name = call.get("name", "")
+    args = call.get("args") or {}
+    payload = {
+        "hook_event_name": event,
+        "session_id": src.get("rootConversationId") or src.get("conversationId", ""),
+        "transcript_path": "",  # Claude Code の会話記録とは形が違うので渡さない
+        "cwd": src.get("cwd", ""),
+        "tool_name": AGY_TOOLS.get(name, name),
+        "tool_input": {"command": args["CommandLine"]} if "CommandLine" in args else dict(args),
+    }
+    if event == "PostToolUse":
+        payload["tool_response"] = {"stdout": src.get("result", ""), "stderr": src.get("error", "")}
+    rc, out, err = run(script, payload)
+    hso = (out or {}).get("hookSpecificOutput") or {} if isinstance(out, dict) else {}
+
+    if event == "PreToolUse":
+        if rc == 2 or hso.get("permissionDecision") == "deny":
+            reason = hso.get("permissionDecisionReason") or err or "Claude Code のフックが止めました"
+            print(json.dumps({"decision": "deny", "reason": reason}, ensure_ascii=False))
+        else:
+            print("{}")
+        return
+
+    if event == "PostToolUse":
+        result = src.get("result", "")
+        if isinstance(hso.get("updatedToolOutput"), str):
+            result = hso["updatedToolOutput"]
+        notes = [t for t in (hso.get("additionalContext"), err if rc == 2 else "") if t]
+        if notes or result != src.get("result", ""):
+            print(json.dumps({"overwriteResult": result + ("\n\n" + "\n\n".join(notes) if notes else "")}, ensure_ascii=False))
+        else:
+            print("{}")
+        return
+
+    print("{}")
+
+
+def main():
+    if len(sys.argv) != 3 or sys.argv[1] not in ("codex", "antigravity"):
+        sys.stderr.write("使い方: cross-agent-adapter.py <codex|antigravity> <フックのスクリプト>\n")
+        sys.exit(1 if sys.argv[1:2] != ["antigravity"] else 0)
+    raw = sys.stdin.read()
+    try:
+        src = json.loads(raw) if raw.strip() else {}
+    except ValueError:
+        src = {}
+    try:
+        (codex if sys.argv[1] == "codex" else antigravity)(src, sys.argv[2])
+    except Exception as e:  # 読み替えの失敗でツールを止めない
+        sys.stderr.write(f"cross-agent-adapter: {e}\n")
+        if sys.argv[1] == "antigravity":
+            print("{}")
+
+
+if __name__ == "__main__":
+    main()

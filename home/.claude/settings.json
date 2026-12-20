@@ -158,6 +158,10 @@
           {
             "type": "command",
             "command": "bash ~/.claude/hooks/report-dotfiles-state.sh"
+          },
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/sync-other-agents.sh"
           }
         ]
       },

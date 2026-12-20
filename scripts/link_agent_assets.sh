@@ -10,6 +10,7 @@
 #    （足したのに張られていないものを張る。dotfiles を指していて先が消えたものは外す）
 # 2. ~/.agents/skills: ~/.claude/skills/ の各スキルへ相対パスでリンクを張る（Codex と Antigravity の CLI・アプリが読む）
 # 3. ~/.gemini/config/rules: ~/.claude/rules へのリンク1本にする（Antigravity がグローバルのルールとして読む）
+# 4. MCP・サブエージェント・権限の禁止・フックを、scripts/sync_agent_configs.py で生成する
 #
 # リンクの置き場に実体（ほかのツールが入れたもの）があれば触らない。
 #
@@ -95,3 +96,10 @@ if [ -d "$home/.gemini" ]; then
 fi
 
 echo "エージェントの資産のリンク: 新しく張った ${linked} 本・実体があるので残した ${kept} 本・外した ${removed} 本"
+
+# 4. リンクで渡せない設定（ MCP・サブエージェント・権限の禁止・フック）は、Claude Code の設定から生成する
+# mise のシムの python3 は使わない。Go がまだ入っていない環境（新しいマシン・偽のホームでの検証）では、
+# mise が設定の go: のツールの準備で go のシム（＝mise）を呼び続け、プロセスの上限まで増える
+py=/usr/bin/python3
+[ -x "$py" ] || py=python3
+"$py" "$dotfiles/scripts/sync_agent_configs.py" || echo "⚠️  Codex と Antigravity の設定の生成に失敗しました。scripts/sync_agent_configs.py を手で流してください" >&2

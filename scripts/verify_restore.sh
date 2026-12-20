@@ -24,9 +24,14 @@ setup() {
   mkdir -p "$W/fakehome/Desktop" "$W/bin"
   rsync -a --exclude '.git' --exclude '*.sock' --exclude 'agent/' --exclude 'sockets/' "$D/" "$W/repo/" 2>/dev/null
   printf '#!/bin/sh\necho "[stub] brew $*" >/dev/null\n' > "$W/bin/brew"; chmod +x "$W/bin/brew"
+  # 復元は claude mcp add や、Codex・Antigravity の設定の生成（ codex・agy ）も呼ぶ。本物を呼ぶと、
+  # 動いているセッションの設定（ CLAUDE_CONFIG_DIR の先）やツールの状態を書き換えるので、偽物に差し替える
+  for c in claude codex agy; do
+    printf '#!/bin/sh\nexit 0\n' > "$W/bin/$c"; chmod +x "$W/bin/$c"
+  done
 }
 backup() { (cd "$W/repo" && PRIVATE_ARCHIVE="$W/priv.tar.gz.gpg" PRIVATE_PASSPHRASE=$PP DOTFILES_DIR="$W/repo" sh scripts/backup_dotfiles.sh >/dev/null 2>&1); }
-restore(){ (cd "$W/repo" && PATH="$W/bin:$PATH" HOME="$W/fakehome" DOTFILES_DIR="$W/repo" PRIVATE_ARCHIVE="$W/priv.tar.gz.gpg" PRIVATE_PASSPHRASE=$PP sh scripts/restore_dotfiles.sh >"$W/out.log" 2>&1); echo $?; }
+restore(){ (cd "$W/repo" && unset CLAUDE_CONFIG_DIR CODEX_HOME && PATH="$W/bin:$PATH" HOME="$W/fakehome" DOTFILES_DIR="$W/repo" PRIVATE_ARCHIVE="$W/priv.tar.gz.gpg" PRIVATE_PASSPHRASE=$PP sh scripts/restore_dotfiles.sh >"$W/out.log" 2>&1); echo $?; }
 lnk()    { readlink "$W/fakehome/$1" 2>/dev/null | sed "s|$W/repo/||"; }
 inarc()  { PRIVATE_PASSPHRASE=$PP sh -c ". $D/scripts/lib.sh; gpg_decrypt $W/priv.tar.gz.gpg" 2>/dev/null | tar tzf - 2>/dev/null; }
 

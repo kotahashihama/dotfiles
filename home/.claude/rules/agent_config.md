@@ -84,6 +84,31 @@ Antigravity では常に効くルールとグローバルのルールが合わ�
 
 `description` と見出しが食い違うと、一覧から開くルールを選び違えます。dotfiles の `pre-commit` が `trigger` の無いルールと、`description` が見出しと違うルールを止めます。
 
+## 指示・ルール・スキル以外の設定は、Claude Code の設定から生成する
+
+MCP・サブエージェント・権限の禁止・フック・プラグインは、ツールごとに書式が違うのでリンクでは渡せません。Claude Code の設定を正本にし、dotfiles の `scripts/sync_agent_configs.py` が Codex と Antigravity の設定を生成します。編集するのは Claude Code 側だけです。生成先を手で直しても、次に生成したときに上書きされます。
+
+| 正本（Claude Code） | Codex | Antigravity |
+| --- | --- | --- |
+| `~/.claude.json` の `mcpServers` | `~/.codex/config.toml` の目印付きの区画 | `~/.gemini/config/mcp_config.json` |
+| `~/.claude/agents/*.md` | `~/.codex/agents/<名前>.toml` | `~/.gemini/config/agents/<名前>.md` |
+| `settings.json` の `permissions.deny`（ `Bash(...)` だけ） | `~/.codex/rules/claude-code.rules` | `~/.gemini/antigravity-cli/settings.json` の `permissions.deny` |
+| スクリプトの `HOOKS` に挙げたフック | `~/.codex/hooks.json` | `~/.gemini/config/hooks.json` の `claude-code` |
+| 有効なプラグインのうち、スキルか MCP を持つもの | `codex plugin add` | `agy plugin import` |
+
+生成は、dotfiles のコミット・マージ・チェックアウトのあと（ `link_agent_assets.sh` から）と、Claude Code のセッション開始時（ `hooks/sync-other-agents.sh` ）に走ります。MCP の追加（ `claude mcp add` ）は dotfiles を通らないので、後者で拾います。中身が変わったファイルだけを更新し、生成先にもともとある設定（ほかのツールが入れた MCP・フック・プラグイン）は残します。
+
+**フックは本体を1本だけ書き、`hooks/cross-agent-adapter.py` を挟んで渡す。** Codex の入出力は Claude Code とほぼ同じで、Antigravity は形が違います（ `toolCall.args.CommandLine`・`{"decision": "deny"}` ）。変換スクリプトが、各ツールの入出力を Claude Code の形へ読み替えます。渡すのは、Claude Code の会話記録や専用の道具（ `AskUserQuestion` など）に頼らないフックだけです。
+
+| 渡さないもの | 理由 |
+| --- | --- |
+| MCP の環境変数とヘッダーの値 | 秘匿値を写さない。Codex には変数名の参照（ `env_vars` ）で渡し、Antigravity には環境変数を持つサーバーを生成しない |
+| 権限の許可（ `allow` ） | ツールごとに意味が1対1で対応しない |
+| Claude Code 専用のプラグイン（LSP・画面の表示・Codex を呼ぶ橋渡し） | ほかのツールで動かない。スキルも MCP も持たないものは自動で外れ、両方を持つものはスクリプトの `PLUGIN_EXCLUDE` で外す |
+| 秘匿値を伏せるフック（Codex だけ） | Codex は出力の書き換えにまだ対応していない |
+
+Codex は、手で入れたフックを `/hooks` で信頼するまで動かしません。フックを足したら、Codex で一度 `/hooks` を開いて信頼します。
+
 ## ほかのエージェントが読まないもの
 
 | 仕組み | Claude Code | Codex | Antigravity | 差の埋め方 |
