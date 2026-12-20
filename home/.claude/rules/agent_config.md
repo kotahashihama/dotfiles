@@ -100,12 +100,16 @@ MCP・サブエージェント・権限の禁止・フック・プラグイン�
 
 **フックは本体を1本だけ書き、`hooks/cross-agent-adapter.py` を挟んで渡す。** Codex の入出力は Claude Code とほぼ同じで、Antigravity は形が違います（ `toolCall.args.CommandLine`・`{"decision": "deny"}` ）。変換スクリプトが、各ツールの入出力を Claude Code の形へ読み替えます。渡すのは、Claude Code の会話記録や専用の道具（ `AskUserQuestion` など）に頼らないフックだけです。
 
+フックが確認を求める（ `permissionDecision: "ask"` ）と、Antigravity では確認の画面が出ます。Codex のフックは確認に対応していないので、止めて（ `deny` ）、ユーザーに確かめてから実行するよう理由として伝えます。そのため Codex では、`guard-pr-operations.sh` が確認を求める操作（PR の ready 化など）は、承諾しても通りません。人が自分で実行します。
+
+生成スクリプトは、mise のシムではない `/usr/bin/python3` で呼びます。Go がまだ入っていない環境（新しいマシン・復元の検証）では、mise のシムの `python3` を呼ぶと、mise が設定にある `go:` のツールの準備で `go` のシムを呼び続け、プロセスの上限に達するためです。
+
 | 渡さないもの | 理由 |
 | --- | --- |
 | MCP の環境変数とヘッダーの値 | 秘匿値を写さない。Codex には変数名の参照（ `env_vars` ）で渡し、Antigravity には環境変数を持つサーバーを生成しない |
 | 権限の許可（ `allow` ） | ツールごとに意味が1対1で対応しない |
 | Claude Code 専用のプラグイン（LSP・画面の表示・Codex を呼ぶ橋渡し） | ほかのツールで動かない。スキルも MCP も持たないものは自動で外れ、両方を持つものはスクリプトの `PLUGIN_EXCLUDE` で外す |
-| 秘匿値を伏せるフック（Codex だけ） | Codex は出力の書き換えにまだ対応していない |
+| 秘匿値を伏せるフック（Codex だけ） | Codex は出力の書き換えにまだ対応していない。Antigravity でも、失敗したコマンドのエラー欄（ `error` ）は書き換えられないので伏せられない |
 
 Codex は、手で入れたフックを `/hooks` で信頼するまで動かしません。フックを足したら、Codex で一度 `/hooks` を開いて信頼します。
 

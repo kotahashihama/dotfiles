@@ -8,8 +8,8 @@
 
 | ツール | 入力 | 出力 |
 | --- | --- | --- |
-| Codex | Claude Code とほぼ同じ。tool_response が文字列のことがあるので、stdout を持つオブジェクトへ包む | そのまま返す。ただし未対応の updatedToolOutput は外す |
-| Antigravity | toolCall.name・toolCall.args.CommandLine などの camelCase を、tool_name・tool_input.command へ | 止めるときは exit 0 と {"decision": "deny"}。PostToolUse の注意書きは出力の末尾へ付け足す |
+| Codex | Claude Code とほぼ同じ。tool_response が文字列のことがあるので、stdout を持つオブジェクトへ包む | そのまま返す。ただし未対応の updatedToolOutput は外し、未対応の ask は理由を添えた deny にする |
+| Antigravity | toolCall.name・toolCall.args.CommandLine などの camelCase を、tool_name・tool_input.command へ | 止めるときは exit 0 と {"decision": "deny"}、確認は {"decision": "ask"}。伏せた出力（文字列かオブジェクト）と注意書きは overwriteResult で渡す |
 
 Antigravity は、フックが落ちると何もしなかったものとして先へ進む（fail open）。
 読み替えに失敗したときも同じく素通りさせ、Claude Code 側のフックの判定だけを渡す。
