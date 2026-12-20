@@ -48,6 +48,12 @@ def codex(src, script):
             # Codex はまだ出力の書き換えに対応しておらず、返すとフックの失敗として扱う
             hso.pop("updatedToolOutput", None)
             hso.pop("updatedMCPToolOutput", None)
+            # Codex は ask にも対応しておらず、返すとフックの失敗として扱って先へ進む（確認を求めたい操作が素通りになる）。
+            # 確認の代わりに止め、ユーザーに確かめてから実行するよう理由で伝える
+            if hso.get("permissionDecision") == "ask":
+                hso["permissionDecision"] = "deny"
+                hso["permissionDecisionReason"] = ("Claude Code では実行の前にユーザーの確認を求める操作です（Codex のフックは確認に対応していないので止めています）。"
+                                                   "ユーザーに確かめてから実行してください: " + str(hso.get("permissionDecisionReason", "")))
         print(json.dumps(out, ensure_ascii=False))
 
 
@@ -73,14 +79,22 @@ def antigravity(src, script):
         if rc == 2 or hso.get("permissionDecision") == "deny":
             reason = hso.get("permissionDecisionReason") or err or "Claude Code のフックが止めました"
             print(json.dumps({"decision": "deny", "reason": reason}, ensure_ascii=False))
+        elif hso.get("permissionDecision") == "ask":
+            reason = hso.get("permissionDecisionReason") or "Claude Code のフックが確認を求めています"
+            print(json.dumps({"decision": "ask", "reason": reason}, ensure_ascii=False))
         else:
             print("{}")
         return
 
     if event == "PostToolUse":
         result = src.get("result", "")
-        if isinstance(hso.get("updatedToolOutput"), str):
-            result = hso["updatedToolOutput"]
+        updated = hso.get("updatedToolOutput")
+        # フックは受け取った形のまま返す（ tool_response を {stdout, stderr} で渡したので、伏せた結果も同じ形で返る）。
+        # 読み捨てると伏せる前の出力がそのまま渡るので、どちらの形でも伏せた結果で置き換える
+        if isinstance(updated, str):
+            result = updated
+        elif isinstance(updated, dict):
+            result = "\n".join(t for t in (updated.get("stdout", ""), updated.get("stderr", "")) if t)
         notes = [t for t in (hso.get("additionalContext"), err if rc == 2 else "") if t]
         if notes or result != src.get("result", ""):
             print(json.dumps({"overwriteResult": result + ("\n\n" + "\n\n".join(notes) if notes else "")}, ensure_ascii=False))
