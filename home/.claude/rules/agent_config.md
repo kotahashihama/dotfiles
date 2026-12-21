@@ -5,7 +5,8 @@ paths:
   - "**/.claude/rules/**"
   - "**/.claude/skills/**"
   - "**/.agents/**"
-trigger: glob
+trigger: model_decision
+description: "エージェントの設定は Claude Code に置き、ほかのエージェントへ渡す"
 globs: "**/AGENTS.md, **/CLAUDE.md, **/.claude/rules/**, **/.claude/skills/**, **/.agents/**"
 ---
 
@@ -60,18 +61,20 @@ ln -s ../.claude/skills .agents/skills
 ---
 paths:
   - "apps/web/src/ui/**"
-trigger: glob
+trigger: model_decision
+description: "画面（apps/web/src/ui/）を足す・直すときの決めごと"
 globs: "**/apps/web/src/ui/**"
-description: "画面を足す・直すときの決めごと"
 ---
 ```
 
 | 欄 | 読む側 | 書き方 |
 | --- | --- | --- |
 | `paths` | Claude Code | リポジトリ直下からの相対パスの配列 |
-| `trigger` | Antigravity | 必須。`always_on`・`glob`・`model_decision`・`manual` のどれか。無いと、そのルールは黙って捨てられる |
-| `globs` | Antigravity | カンマ区切りの1つの文字列。絶対パスとファイル名に当てて照らすので、相対パスには `**/` を前に付ける（ `apps/web/**` は `**/apps/web/**` ） |
-| `description` | Antigravity | `model_decision` では必須。予算を超えて全文の代わりにパスだけ渡すときの説明にも使われる |
+| `trigger` | Antigravity | 必須。無いと、そのルールは黙って捨てられる。`paths` 付きのルールも `model_decision` にする（下記） |
+| `description` | Antigravity | `model_decision` では必須。Antigravity のルールの一覧に、パスと並んで出る |
+| `globs` | Antigravity | `trigger: glob` のときだけ使われる。CLI では効かなかったが、IDE やアプリのために残す。カンマ区切りの1つの文字列で、相対パスには `**/` を前に付ける（ `apps/web/**` は `**/apps/web/**` ） |
+
+**`paths` 付きのルールも `trigger: glob` にしない。** Antigravity の CLI（ agy 1.6.1 ）は、合うファイルを読んでも `glob` のルールを本文にも一覧にも出しませんでした（ `**/` の有無に関わらず。2026-12-21 に確かめた）。`model_decision` のルールは、パスと説明の一覧に必ず並び、関係するときに開かれます。リポジトリのルールの `description` には、どのファイルを扱うときのルールかを書きます。
 
 `paths` の無い（いつも読む）ルールは置き場で `trigger` を分けます。
 
@@ -120,7 +123,7 @@ Codex は、手で入れたフックを `/hooks` で信頼するまで動かし�
 | 仕組み | Claude Code | Codex | Antigravity | 差の埋め方 |
 | --- | --- | --- | --- | --- |
 | `.claude/rules/` | 読む | 読まない。Markdown のルールのフォルダを読む仕組みが無い | 読まない。`.agents/rules/` と `~/.gemini/config/rules/` なら読む | Antigravity にはリンクを張る。Codex には `AGENTS.md` に「ルールを開いて従う」と書く |
-| `paths` での読み込み | 効く | 効かない | 効かない。`trigger: glob` と `globs` で同じことをする | 上記「ルールのフロントマター」 |
+| `paths` での読み込み | 効く | 効かない | 効かない。CLI では `trigger: glob` も効かなかった | Antigravity には `model_decision` と、対象のファイルを書いた `description` で一覧に出す（上記「ルールのフロントマター」） |
 | `.claude/skills/` | 読む | 読まない | 読まない | `.agents/skills/` にリンクを張る |
 | `@path` での読み込み | 効く | 記載が無い | `@[名前](パス)` の形なら効く。ワークスペースの外は読まない | `@` に「読んでから従う」の文を添える |
 
