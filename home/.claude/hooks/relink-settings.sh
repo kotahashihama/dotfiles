@@ -31,8 +31,10 @@ T="$repo/home/.claude/settings.json"
 
 # 重ね方: リポジトリの中身を土台に、実ファイルにある項目だけを上書きする。入れ子のオブジェクトは
 # 項目ごとに重ね、項目を消すことはしない。JSON として読めなければ戻さない。
-# mise のシムの python3 は使わない（ Go が入っていない環境で go のシムを呼び続けるため）
-result=$(/usr/bin/python3 - "$S" "$T" <<'EOF'
+# mise のシムの python3 は使わない（ Go が入っていない環境で go のシムを呼び続けるため）。
+# -I で、いまいるフォルダと PYTHON の環境変数を読み込みの対象から外す。このフックは開いたリポジトリの
+# 中で走るので、そこに置かれた json.py などを読み込まないようにする
+result=$(/usr/bin/python3 -I - "$S" "$T" <<'EOF'
 import json, sys
 src, dst = sys.argv[1], sys.argv[2]
 try:
