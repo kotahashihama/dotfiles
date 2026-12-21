@@ -10,8 +10,10 @@
 # 放っておくと、リポジトリ側を編集しても効かない。動いているのは実ファイルのほうで、
 # フックを足しても発火しない状態になる。
 #
-# 実ファイルの中身を正とする。clauth が書いた分を捨てないため。差分が出れば
-# report-dotfiles-state.sh が未コミットとして知らせる。
+# 実ファイルの中身は、リポジトリの中身に重ねて戻す。clauth が書いた分（ env・model ）を
+# 捨てないため。丸ごと写すと、実ファイルが {} のときにリポジトリの設定が全部消える
+# （2026-12-21 04:01 に、Dayflow が起動した Claude Code でこのフックが走って起きた）。
+# 差分が出れば report-dotfiles-state.sh が未コミットとして知らせる。
 set -u
 
 S="$HOME/.claude/settings.json"
@@ -27,14 +29,37 @@ repo=$(git -C "$(dirname "$link")" rev-parse --show-toplevel 2>/dev/null) || exi
 T="$repo/home/.claude/settings.json"
 [ -f "$T" ] || exit 0
 
-if ! cmp -s "$S" "$T"; then
-  # clauth は末尾の改行を落とすので補う。放っておくと切り替えのたびに
-  # 1バイトの差分が出て、未コミットとして毎回知らされる
-  { cat "$S"; [ -n "$(tail -c1 "$S")" ] && echo || true; } >| "$T" || exit 0
-  msg="中身をリポジトリへ戻して張り直しました"
-else
-  msg="張り直しました（中身は同じ）"
-fi
+# 重ね方: リポジトリの中身を土台に、実ファイルにある項目だけを上書きする。入れ子のオブジェクトは
+# 項目ごとに重ね、項目を消すことはしない。JSON として読めなければ戻さない。
+# mise のシムの python3 は使わない（ Go が入っていない環境で go のシムを呼び続けるため）
+result=$(/usr/bin/python3 - "$S" "$T" <<'EOF'
+import json, sys
+src, dst = sys.argv[1], sys.argv[2]
+try:
+    real = json.load(open(src))
+    repo = json.load(open(dst))
+except ValueError:
+    print("broken"); sys.exit(0)
+if not isinstance(real, dict) or not isinstance(repo, dict):
+    print("broken"); sys.exit(0)
+def merge(base, over):
+    out = dict(base)
+    for k, v in over.items():
+        out[k] = merge(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+merged = merge(repo, real)
+if merged == repo:
+    print("same"); sys.exit(0)
+# リポジトリと同じ整形（インデント2・末尾の改行）で書く
+open(dst, "w").write(json.dumps(merged, ensure_ascii=False, indent=2) + "\n")
+print("merged")
+EOF
+) || exit 0
+case $result in
+  merged) msg="実ファイルの項目をリポジトリへ重ねて戻し、張り直しました" ;;
+  same) msg="張り直しました（リポジトリに無い項目は無かった）" ;;
+  *) msg="張り直しました（実ファイルが JSON として読めなかったので、中身は戻していません）" ;;
+esac
 
 rm -f "$S" && ln -s "$T" "$S" || exit 0
 printf '%s\n' "~/.claude/settings.json が実ファイルになっていたので、${msg}。clauth がアカウントを切り替えると起きます"
