@@ -26,6 +26,14 @@ function delete-project() {
 # 作業ディレクトリから上へ .clauth-profile を探し、見つかればそのアカウントで claude を起動する
 # 見つからなければ、いつもの claude（グローバルのアカウント）で起動する
 claude() {
+  # アカウントを使わないコマンドまで通すと、そのたびに clauth が実行環境を作り、トークンを Keychain へ書く
+  case ${1-} in
+    -v | --version | -h | --help | update | upgrade | install | doctor)
+      command claude "$@"
+      return
+      ;;
+  esac
+
   local dir=$PWD profile
   while :; do
     if [[ -f $dir/.clauth-profile ]]; then
