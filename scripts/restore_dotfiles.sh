@@ -43,6 +43,13 @@ elif command -v gh >/dev/null 2>&1; then
   echo "ℹ️  gh の認証がまだです。gh auth login のあとで gh extension install を実行してください"
 fi
 
+# Claude Code の本体。公式のインストーラが ~/.local/bin/claude に置き、以後は自分で更新する。
+# ~/.claude/bin/claude（起動スクリプト）がこれを呼ぶ
+if [ ! -x "$HOME/.local/bin/claude" ] && command -v curl >/dev/null 2>&1; then
+  curl -fsSL https://claude.ai/install.sh | bash >/dev/null 2>&1 \
+    || echo "⚠️  Claude Code の導入に失敗しました。curl -fsSL https://claude.ai/install.sh | bash で手で入れてください"
+fi
+
 # Claude Code のアカウント切り替え。インストーラが sha256 を検証してから置く。
 # --nocargo でビルド済みのバイナリを取る（cargo があると既定でソースから建てる）
 if [ ! -x "$HOME/.local/bin/clauth" ] && command -v curl >/dev/null 2>&1; then
