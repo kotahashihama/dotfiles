@@ -148,6 +148,9 @@ def keep(paths):
         # 展開されないまま残った変数や、引用の中の文字列は実在のパスではない
         if any(c in p for c in "$`\\\n"):
             continue
+        # yomiyasu の点検が作業フォルダの直下に作る置き場。比べるための写しを置くので後から読まれない
+        if os.sep + ".yomiyasu" + os.sep in p:
+            continue
         seen.add(p)
         out.append(p)
     return out
