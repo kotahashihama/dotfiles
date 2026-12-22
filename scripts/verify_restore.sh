@@ -25,8 +25,9 @@ setup() {
   rsync -a --exclude '.git' --exclude '*.sock' --exclude 'agent/' --exclude 'sockets/' "$D/" "$W/repo/" 2>/dev/null
   printf '#!/bin/sh\necho "[stub] brew $*" >/dev/null\n' > "$W/bin/brew"; chmod +x "$W/bin/brew"
   # 復元は claude mcp add や、Codex・Antigravity の設定の生成（ codex・agy ）も呼ぶ。本物を呼ぶと、
-  # 動いているセッションの設定（ CLAUDE_CONFIG_DIR の先）やツールの状態を書き換えるので、偽物に差し替える
-  for c in claude codex agy; do
+  # 動いているセッションの設定（ CLAUDE_CONFIG_DIR の先）やツールの状態を書き換えるので、偽物に差し替える。
+  # curl はインストーラ（ Claude Code・clauth ）の取得に使う。本物だと検証のたびにネットワークから本体を落とす
+  for c in claude codex agy curl; do
     printf '#!/bin/sh\nexit 0\n' > "$W/bin/$c"; chmod +x "$W/bin/$c"
   done
 }
