@@ -256,6 +256,8 @@ if "backlog" in name:
 REVIEW_IN_CMD = re.compile(r"yomiyasu_(?:lint|diff|check)\.py")
 AGY_IN_CMD = re.compile(r"agy_review\.py|agy-review-or-api\.py")
 MD_ARG = re.compile(r"""(?:^|[\s'"=])([^\s'";|&<>]+\.md)\b""")
+# 比べる元と資料は投稿する本文ではない。直す前の版は本文とほぼ同じ中身なので、混ぜると本文の代わりに照合される
+REF_ARG = re.compile(r"""--(?:source|material)(?:\s+|=)['"]?([^\s'";|&<>]+\.md)\b""")
 WRITE_IN_CMD = re.compile(r"""(?:>\|?|\btee(?:\s+-a)?)\s*['"]?([^\s'";|&<>]+\.md)\b""")
 CD_PREFIX = re.compile(r"""^\s*cd\s+['"]?([^\s'";|&]+)['"]?\s*&&""")
 
@@ -303,7 +305,9 @@ def scan():
                         agy_any = True
                         continue
                     if REVIEW_IN_CMD.search(cmd):
-                        reviewed |= written | {res(m.group(1)) for m in MD_ARG.finditer(cmd)}
+                        refs = {m.start(1): res(m.group(1)) for m in REF_ARG.finditer(cmd)}
+                        targets = {res(m.group(1)) for m in MD_ARG.finditer(cmd) if m.start(1) not in refs}
+                        reviewed |= (written - set(refs.values())) | targets
                         written = set()
                         continue
                     for m in WRITE_IN_CMD.finditer(cmd):
@@ -337,16 +341,24 @@ if unresolved:
     ]))
     raise SystemExit(2)
 
+# 似たファイルが複数あるときは、いちばん中身の近いものを本文とみなす。集合の順に見ると、同じ入力でも結果が変わる
+best, matched = 0, []
 for p in reviewed:
     try:
         body = io.open(p, encoding="utf-8").read()
     except Exception:
         continue
-    if sum(r in body for r in rows) >= 0.8 * len(rows):
-        if p in agy or (p.endswith('.md') and os.path.exists(p[:-3] + '.agy.txt')):
-            raise SystemExit(0)
-        sys.stderr.write(AGY_MSG)
-        raise SystemExit(2)
+    hit = sum(r in body for r in rows)
+    if hit < 0.8 * len(rows) or hit < best:
+        continue
+    if hit > best:
+        best, matched = hit, []
+    matched.append(p)
+if matched:
+    if any(p in agy or (p.endswith('.md') and os.path.exists(p[:-3] + '.agy.txt')) for p in matched):
+        raise SystemExit(0)
+    sys.stderr.write(AGY_MSG)
+    raise SystemExit(2)
 
 sys.stderr.write("\n".join([
     "**投稿する文章を、文章の点検に通していません**（%s）" % name,
