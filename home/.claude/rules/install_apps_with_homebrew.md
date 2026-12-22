@@ -44,6 +44,7 @@ brew install --cask <name>   # 入れる（CLI は --cask を付けない）
 ## 例外
 
 - ユーザーが入れ方を指定した場合
+- Claude Code。公式のインストーラ（ `curl -fsSL https://claude.ai/install.sh | bash` ）で `~/.local/bin/claude` に入れ、更新は本体に任せる。`Brewfile` には載せず、新しいマシンでは dotfiles の `scripts/restore_dotfiles.sh` が入れる（2026-12-22 にユーザーが決めた）
 
 ## 関連
 
