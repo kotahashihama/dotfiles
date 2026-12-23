@@ -7,6 +7,9 @@
  *     await shot('before')
  *   })
  *
+ * 結果は1行の JSON で出る。pageErrors には、画面の裏で出たもの（JS の例外・コンソールのエラー・
+ * BASE_URL と同じサイトの4xx/5xx）が並ぶ。合否の ok には使わない
+ *
  * 環境変数:
  *   BASE_URL  開く画面の起点（既定 http://localhost:3000）
  *   OUT_DIR   画像と動画の出力先（record で録画するときは必須）
@@ -84,6 +87,45 @@ export async function waitForStable(page, { quietMs = 700, timeoutMs = 20000 } =
 const maskTerms = () =>
   [...new Set((process.env.MASK || '').split(/[,、]/).map(t => t.trim()).filter(Boolean))].sort((a, b) => b.length - a.length)
 
+// API は別のポートやサブドメインにいることが多いので、ホスト名の末尾2つが同じなら同じサイトとみなす
+const SITE = new URL(BASE).hostname.split('.').slice(-2).join('.')
+const isOwnSite = url => {
+  const host = URL.parse(url)?.hostname ?? ''
+  return host === SITE || host.endsWith(`.${SITE}`)
+}
+
+/**
+ * 画面の裏で出たエラーを集める。見た目が正常でも、裏で失敗していることがあるため
+ */
+function watchPageErrors(ctx) {
+  const found = new Map()
+  const add = text => {
+    // URL のクエリには署名やトークンが乗るので出さない
+    const safe = maskTerms().reduce(
+      (t, term) => t.replaceAll(term, '■'.repeat(term.length)),
+      text.replace(/\?[^\s'"()<>]+=[^\s'"()<>]*/g, ''),
+    )
+    const line = safe.replace(/\s+/g, ' ').slice(0, 300)
+    found.set(line, (found.get(line) || 0) + 1)
+  }
+  ctx.on('weberror', e => add(`JS の例外: ${e.error().message}`))
+  ctx.on('response', r => {
+    if (r.status() >= 400 && isOwnSite(r.url())) add(`${r.status()} ${r.request().method()} ${r.url()}`)
+  })
+  ctx.on('console', m => {
+    if (m.type() !== 'error') return
+    const { url } = m.location()
+    const failedLoad = m.text().startsWith('Failed to load resource')
+    // 通信の失敗はブラウザもコンソールへ書く。同じサイトの分は response で拾い済みで、BLOCK の分は自分で遮断した結果
+    if (failedLoad && (isOwnSite(url) || BLOCK.test(url))) return
+    add(`コンソール: ${m.text()}${failedLoad ? ` ${url}` : ''}`)
+  })
+  return () => {
+    const lines = [...found].map(([line, n]) => (n > 1 ? `${line} ×${n}` : line))
+    return lines.length > 20 ? [...lines.slice(0, 20), `ほか${lines.length - 20}種類`] : lines
+  }
+}
+
 /**
  * 塗りつぶしの漏れを数える。画面の innerText に MASK の語が残っていれば、その語を返す。
  * 塗りつぶしは文字の置き換えなので、画像の見た目ではなく文字で確かめる
@@ -125,6 +167,7 @@ export async function record(name, { state, routes } = {}, fn) {
   const browser = await launch({ slowMo: Number(process.env.SLOW_MO ?? 250) })
   const ctx = await browser.newContext({ viewport: VIEWPORT, storageState: state, recordVideo: { dir: OUT, size: VIEWPORT } })
   if (routes) await routes(ctx)
+  const pageErrors = watchPageErrors(ctx)
   const terms = maskTerms()
   if (terms.length) {
     await ctx.addInitScript(names => {
@@ -172,6 +215,6 @@ export async function record(name, { state, routes } = {}, fn) {
     await video.delete()
   }
   await browser.close()
-  console.log(JSON.stringify({ name, ok: !error, error: error?.message?.split('\n')[0], shots, video: error ? null : webm }))
+  console.log(JSON.stringify({ name, ok: !error, error: error?.message?.split('\n')[0], pageErrors: pageErrors(), shots, video: error ? null : webm }))
   if (error) process.exitCode = 1
 }
