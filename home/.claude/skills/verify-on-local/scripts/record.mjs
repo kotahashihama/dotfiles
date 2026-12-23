@@ -100,10 +100,10 @@ const isOwnSite = url => {
 function watchPageErrors(ctx) {
   const found = new Map()
   const add = text => {
-    // URL のクエリには署名やトークンが乗るので出さない
+    // URL の ? と # の後ろには署名やトークンが乗るので出さない
     const safe = maskTerms().reduce(
       (t, term) => t.replaceAll(term, '■'.repeat(term.length)),
-      text.replace(/\?[^\s'"()<>]+=[^\s'"()<>]*/g, ''),
+      text.replace(/[?#][^\s'"()<>]+=[^\s'"()<>]*/g, ''),
     )
     const line = safe.replace(/\s+/g, ' ').slice(0, 300)
     found.set(line, (found.get(line) || 0) + 1)
