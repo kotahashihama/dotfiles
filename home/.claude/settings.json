@@ -124,6 +124,10 @@
           {
             "type": "command",
             "command": "bash ~/.claude/hooks/require-review-before-post.sh"
+          },
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/confirm-before-spending.sh"
           }
         ]
       },

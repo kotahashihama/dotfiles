@@ -38,6 +38,7 @@ HOOKS = [
     ("PreToolUse", "lint-github-body.sh", ("codex", "antigravity")),
     ("PreToolUse", "guard-pr-operations.sh", ("codex", "antigravity")),
     ("PreToolUse", "check-commit-message.sh", ("codex", "antigravity")),
+    ("PreToolUse", "confirm-before-spending.sh", ("codex", "antigravity")),
     ("PostToolUse", "surface-swallowed-failures.sh", ("codex", "antigravity")),
     ("PostToolUse", "surface-deleted-comments.sh", ("codex", "antigravity")),
     ("PostToolUse", "remind-pr-description-after-push.sh", ("codex", "antigravity")),
