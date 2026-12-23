@@ -94,23 +94,36 @@ const isOwnSite = url => {
   return host === SITE || host.endsWith(`.${SITE}`)
 }
 
+const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+// URL の ? と # の後ろには署名やトークンが乗るので出さない
+const bareUrl = url => {
+  const u = URL.parse(url)
+  return u?.host ? `${u.origin}${u.pathname}` : url
+}
+const dropUrlSecrets = text =>
+  text
+    .replace(/(https?:\/\/[^\s?#'"]*)[?#][^\s'"]*/g, '$1')
+    // 「/path?token=...」のような、ホスト名の無い URL
+    .replace(/[?#][^\s'"()<>]+=[^\s'"()<>]*/g, '')
+
 /**
  * 画面の裏で出たエラーを集める。見た目が正常でも、裏で失敗していることがあるため
  */
 function watchPageErrors(ctx) {
   const found = new Map()
   const add = text => {
-    // URL の ? と # の後ろには署名やトークンが乗るので出さない
-    const safe = maskTerms().reduce(
-      (t, term) => t.replaceAll(term, '■'.repeat(term.length)),
-      text.replace(/[?#][^\s'"()<>]+=[^\s'"()<>]*/g, ''),
-    )
+    const safe = maskTerms().reduce((t, term) => {
+      const block = '■'.repeat(term.length)
+      // URL の中の日本語は %E5... の形で返るので、符号化した形も伏せる
+      return t.replaceAll(term, block).replace(new RegExp(escapeRegExp(encodeURIComponent(term)), 'gi'), block)
+    }, dropUrlSecrets(text))
     const line = safe.replace(/\s+/g, ' ').slice(0, 300)
     found.set(line, (found.get(line) || 0) + 1)
   }
   ctx.on('weberror', e => add(`JS の例外: ${e.error().message}`))
   ctx.on('response', r => {
-    if (r.status() >= 400 && isOwnSite(r.url())) add(`${r.status()} ${r.request().method()} ${r.url()}`)
+    if (r.status() >= 400 && isOwnSite(r.url())) add(`${r.status()} ${r.request().method()} ${bareUrl(r.url())}`)
   })
   ctx.on('console', m => {
     if (m.type() !== 'error') return
@@ -118,7 +131,7 @@ function watchPageErrors(ctx) {
     const failedLoad = m.text().startsWith('Failed to load resource')
     // 通信の失敗はブラウザもコンソールへ書く。同じサイトの分は response で拾い済みで、BLOCK の分は自分で遮断した結果
     if (failedLoad && (isOwnSite(url) || BLOCK.test(url))) return
-    add(`コンソール: ${m.text()}${failedLoad ? ` ${url}` : ''}`)
+    add(`コンソール: ${m.text()}${failedLoad ? ` ${bareUrl(url)}` : ''}`)
   })
   return () => {
     const lines = [...found].map(([line, n]) => (n > 1 ? `${line} ×${n}` : line))
