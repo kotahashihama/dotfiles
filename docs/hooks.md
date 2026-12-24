@@ -45,7 +45,7 @@
 | ready 化 / レビュー再依頼 | 同上 |
 | PR のマージ | 同上 |
 
-これらは `no_auto_commit.md` / `no_auto_ready_pr.md` / `decide_or_ask.md` の担当。
+これらは `no_auto_ready_pr.md` / `decide_or_ask.md` の担当。
 
 ## 直すとき
 

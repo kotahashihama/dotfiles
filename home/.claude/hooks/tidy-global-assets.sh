@@ -110,7 +110,7 @@ shown = ", ".join(files[:5]) + (f" ほか {len(files) - 5} 件" if len(files) > 
 msg = (
     f"グローバル資産を編集しました（{shown}）。"
     "**この編集を契機に棚卸しまで済ませてください**"
-    "（rule_conventions.md の「手を入れたものだけ直して終えない」）。\n"
+    "（rule_conventions.md の「禁止する挙動」）。\n"
     + "\n".join("- " + c for c in hit)
     + "\n分割・マージ・削除・置き場の判断に迷ったら、Skill ツールで `/organize-rules` を開いてください（判定の基準と手順はそちらにあります）。"
     + "\n整理が不要と判断した場合も、確認した旨を報告してください。"

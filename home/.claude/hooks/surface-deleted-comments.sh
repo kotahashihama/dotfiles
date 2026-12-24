@@ -51,7 +51,7 @@ def run(args):
 
 # push 先のブランチを、コマンドの形から拾う。打つ形15通りと打たない形9通りを
 # 並べて検証した。片方だけでは、もう一方の壊れ方に気づけない
-# （verify_the_check_worked.md の「区切り文字を含む検査は、両方向に壊れる」）。
+# （verify_the_check_worked.md の「入力は、偽なら落ちるものを選ぶ」）。
 #
 #   git push                       -> 現在のブランチの upstream
 #   git push origin                -> 同じ
