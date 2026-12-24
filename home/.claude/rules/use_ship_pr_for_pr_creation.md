@@ -60,4 +60,3 @@ description: "PR を作るときは ship-pr を入口にする"
 ## 関連
 
 - `no_auto_ready_pr.md` （レビュー依頼は明示指示のみ）: `/ship-pr` は ready 化しない。AI レビューまで回して draft のまま止まる
-- `rule_conventions.md` （ルールとスキルの置き分け）: ラッパーとプリミティブの分け方はあちらが規定する。本ルールは呼ぶ側をどうするか

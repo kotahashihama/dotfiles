@@ -43,7 +43,3 @@ gh repo create <owner>/<repo> --private --source=. --remote=origin --push
 ## 例外
 
 - ユーザーが置き場を指定した場合
-
-## 関連
-
-- `decide_or_ask.md` （自分で決めるか尋ねるか）: GitHub 上の公開範囲は取り消せない判断なので尋ねる。手元の置き場は本ルールで決まるので尋ねない

@@ -14,9 +14,4 @@ description: "仕様が書かれていないところは、既存の倒し方に
 
 - `decide_or_ask.md` （自分で決めるか尋ねるか）: 境界を共有する。あちらは外へ出る判断、本ルールは内側で閉じる細部。「仕様の読み方が割れる」を理由に本ルールへ寄せない
 - `implement_from_contract_inward_out.md` （契約を先に決めて内側から積む）: リポジトリを跨ぐ値の形はあちらの担当。本ルールの範囲は、擦り合わせる相手がいない細部
-- `verify_before_asserting.md` （断定の前に裏を取る）: 根拠の格付けはあちら。仕組み → 実測 → 並び順や命名の順で、並び順と命名は根拠にならない
-- `verify_the_check_worked.md` （検査が成立していたかを疑う）: 既存の倒し方を数えるとき、自分の差分を含めない
-- `no_instruction_echo_in_output.md` （成果物に指示を書かない）: 着地した形は書く。そう決めた経緯は書かない
 - `ask_before_editing_claude_assets.md` （設定は尋ねてから）: 書き足す先が規約本体なら、あちらが先に効く。仕様書と規約が同じ `docs/` の下に混在していることがある
-- `treat_user_suggestions_as_proposals.md` （ユーザーの案には賛否を返す）: 着地した形に対してユーザーが別案を示したら、賛否を返してから従う
-- `explain_from_observables.md` （観測できるものから始める）・`/update-pr-description` （PR 本文の更新）: 仕様から外れた点を PR へ載せるとき、本文の組み立て方はあちらが持つ
