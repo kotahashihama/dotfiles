@@ -63,7 +63,7 @@ user-invocable: false
 
 ## Backlog の図は、本文もコメントも画像にする
 
-**Backlog は課題の本文でもコメントでも Mermaid を図として描きません。** どちらも PNG にして添付します。TL;DR には必ず挿絵か図を置き、ほかの節にも要る所へ挿し込みます（ `concise_first_then_detail.md` の「投稿する文章には、理解を助ける挿絵か図を置く」）。
+**Backlog は課題の本文でもコメントでも Mermaid を図として描きません。** どちらも PNG にして添付します。TL;DR には必ず図を置き、ほかの節にも要る所へ挿し込みます（ `concise_first_then_detail.md` の「投稿する文章には、理解を助ける図を置く」）。
 
 | 置き場 | 書き方 | 理由 |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ user-invocable: false
 - Mermaid の PNG は `bunx -p @mermaid-js/mermaid-cli@latest mmdc -i x.mmd -o x.png -s 2 -b white` で描く。`@latest` を外すと、bunx は以前に取ってきた古いバージョンを使い続け、バージョンによっては図が崩れる。描いたら投稿の前に開いて、崩れていないかを見る
 - 添付は API の `POST /api/v2/space/attachment` へ上げて返った ID を、`bee issue comment` の `--attachment` に渡す。bee にはアップロードの機能が無い
 - 図を直すときに使う `.mmd` や `.html` は、`references/figures.md` の「元のファイルの置き場」に残す。コメントには PNG しか残らないので、捨てると図を描き直すことになる
-- **コメントの添付はコメントの編集では差し替えられない。** 図を直すなら、まだ読まれていないコメントは消して投稿し直し、読まれたコメントには新しいコメントで足す（ `keep_records_current.md` ）
+- **図を貼り替えるときは、新しい名前で上げて課題に付け、本文の名前を書き換える。** コメントの編集では添付を足せないが、課題の更新（ `bee api issues/<課題キー> -X PATCH -f 'attachmentId[]=<ID>'` ）で付けた画像は、コメントの本文からも名前で指せる。使われなくなった画像は、反映を確かめてから外す（1つの課題に付けられるのは50件まで）
 
 ## Alert は3種だけ使う
 
@@ -117,7 +117,7 @@ GitHub には5種ありますが、**使うのは3種**に絞ります。選択�
 
 ### 何を畳み、何を見せたままにするか
 
-**使えるところでは使う。判定は「読んで判断が変わるか」。** 変わるものは見せたまま、それを支える根拠の実体（上の表の `<details>` の例）は畳む。
+**`<details>` は使えるところでは使う。判定は「読んで判断が変わるか」。** 変わるものは見せたまま、それを支える根拠の実体（上の表の `<details>` の例）は畳む。
 
 | 見せたまま | 畳む |
 | --- | --- |
@@ -171,7 +171,7 @@ https://github.com/OWNER/REPO/blob/<commit>/path/to/file.go#L42-L48
 ## 関連
 
 - `github_writing.md` （常駐のルール）: **アノテーションと、フックもスキルも通らない経路の注意はあちらが持つ**。本スキルは PR 本文・コメントを書く場面に限った手段の選び方
-- `concise_first_then_detail.md` （簡潔に）: **表と図の使い分け、図の描き方の選び方はあちら**。本スキルは GitHub でしか使えない手段を足す
+- `concise_first_then_detail.md` （簡潔に）: **表と図の使い分けと、図を置く対象はあちら**。図の描き方の選び方は `references/figures.md` が持つ。本スキルは GitHub でしか使えない手段を足す
 - `github_note_generated_by_claude.md` （生成者表示）: **`NOTE` を占有している**。他の Alert と混ざらないよう用途を分ける
 - `github_writing.md` （他リポジトリの参照）: **`#123` は参照するだけで閉じない**
 - `github_writing.md` （1文ごとに改行）: あちらは**文の表記**、本スキルは**構造の選び方**
