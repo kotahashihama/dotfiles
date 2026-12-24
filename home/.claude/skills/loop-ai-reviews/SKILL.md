@@ -34,6 +34,15 @@ allowed-tools: Skill, Bash(gh pr view:*) Bash(gh repo view:*) Bash(gh api:*) Bas
 
    Summary コメントは `<!-- Sticky Pull Request Comment... -->` で**毎回上書きされる**ため、周回ごとの記録は残らない。**各周の結果はスキル側で控えて**最終報告にまとめる。
 
+   **走ったかどうかは Summary コメントの `updated_at` で見る。** `pulls/<PR>/reviews` は指摘が0件だと何も投稿されないので、未実施の PR と見分けが付きません。Summary コメントは毎回上書きされるので必ず残ります。
+
+   ```bash
+   gh api "repos/OWNER/REPO/issues/<PR>/comments" --paginate \
+     --jq '[.[] | select(.user.login | test("\\[bot\\]")) | select(.body | test("AI Review"))] | last | .updated_at'
+   ```
+
+   ワークフローが起動する契機は `ai-review.yml` の `on:` で確かめる。push（ `synchronize` ）を契機に持たないリポジトリでは、コミットを足してもレビューは古いままで、`/ai-review` を投げ直すまで走らない。`opened`・`reopened`・`ready_for_review` で起動する構成なら、draft のまま置いた PR は1度も走っていない。
+
 4. **対応**: 指摘があれば `/resolve-ai-reviews` を Skill ツールで呼ぶ（PR 番号を渡す）。指摘ゼロならスキップして Step 4の打ち止め判定へ進む。
 
 ### 3. 周の成否判定と再リクエスト
