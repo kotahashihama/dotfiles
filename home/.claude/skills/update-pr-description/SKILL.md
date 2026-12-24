@@ -80,7 +80,6 @@ allowed-tools: Bash(gh pr view:*) Bash(gh pr edit:*) Bash(gh pr comment:*) Bash(
    - **動作確認をしていない旨を書かない**（詳細は `references/testing.md` の「動作確認をしていない旨を書かない」）
    - **今ある流れや構造を変えるなら、diff の形で見せる**（詳細は `references/body.md` の「流れや構造を変えるなら、diff の形で見せる」）
    - **不具合の修正では、足したテストが修正前に落ちたことを書く**（詳細は `references/testing.md` の「不具合の修正では、修正前にテストが落ちたことを書く」）
-   - **変更ファイルが10以上なら、概要の音声を付ける。** PR を先に作り、音声は裏で作って後から貼る（詳細は `references/testing.md` の「大きめの PR には、概要の音声を付ける」）
    - **過不足なく書く**（詳細は `/format-post` の `references/writing.md` の「過不足なく書く」）
    - **概要から詳細へ流す**（詳細は `/format-post` の `references/writing.md` の「概要から詳細へ流す」）
    - **読み手はその機能を知らないエンジニア**（詳細は `/format-post` の `references/writing.md` の「読み手はその機能を知らないエンジニア」）
