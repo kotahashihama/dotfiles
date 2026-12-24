@@ -91,6 +91,7 @@ allowed-tools: Bash(gh pr view:*) Bash(gh pr list:*) Bash(gh api:*) Bash(git gre
 | 散文の量 | 表へ畳めるものが散文のままになっていないか |
 | 見出しが2つ以上のコメント | 短い概要・TL;DR がそろい、TL;DR に挿絵か図（PNG にして添付）があるか（ `concise_first_then_detail.md` ） |
 | すべてのコメント | 図があると早く伝わる中身なのに、文章だけになっていないか（TL;DR や見出しの無い短いコメントでも見る） |
+| 図のあるコメント | ビジネスメンバーが、図だけで何の話かを言えるか（濃さの決め方は `/format-post` の `references/figures.md` の「読み手に合わせて濃さを決める」） |
 
 **生成者表示の文言が揃っているかも見る。** 固定された定型文なので、揺れていたら直す（文言は `github_note_generated_by_claude.md` が持つ）。
 
