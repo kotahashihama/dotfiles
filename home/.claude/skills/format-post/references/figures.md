@@ -44,6 +44,19 @@ node ~/.claude/scripts/figure.mjs <図.html> <出力.png>
   <dl><dt>変わらない</dt><dd>…</dd><dt>変わる</dt><dd>…</dd></dl></div>
 ```
 
+対象が2つ以上あり、それぞれの前と後を見比べるなら、1行に対象・前・後を並べる形を使う。変わらない対象は `same` で灰色にする。
+
+```html
+<h1>何についての図か</h1>
+<div class="cmp">
+  <div></div><div class="h">変更の前</div><div></div><div class="h">変更の後</div>
+  <div class="k">対象 A</div><div class="b">できてしまう</div><div class="t"></div><div class="a">できない</div>
+  <div class="k">対象 B</div><div class="same">開ける</div><div class="t"></div><div class="same">開ける</div>
+</div>
+<div class="panel"><h2>利用者から見ると</h2>
+  <dl><dt>変わらない</dt><dd>…</dd><dt>変わる</dt><dd>…</dd></dl></div>
+```
+
 - 前と後で、行の順番と言葉をそろえる。違いだけが目に入るようにする
 - 1枚で伝えるのは1つだけ。行は前と後のそれぞれで5行までを目安にし、超えるなら図を分けるか表にする
 - 内部の呼び名を書かず、読み手の言葉で書く（ `explain_from_observables.md` ）
