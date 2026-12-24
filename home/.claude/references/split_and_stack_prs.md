@@ -38,6 +38,7 @@ squash が絡まなくても起きます。force push だけで同じ症状が�
 - 触るファイルが重ならないことを、分割の理由にすること。それはマージ順の判定材料であって、分割の可否とは別
 - `gh pr create --base <下段のブランチ>` だけで済ませること。PR の base は正しくなるが、GitHub 上のスタックにはならないので、レビュアーが依存関係を辿れない
 - **`gh stack link` に、既存のスタックの一部だけを並べて渡すこと**。`gh stack link` は渡した並びどおりに、各 PR の base を確認なしで書き換える。既存のスタックへ足すときは `gh stack link <スタック番号> <新しい PR の番号>` の形だけを使い、新しい PR の番号は直前の `gh pr create` の出力から写す。実行後に `gh pr list --author @me --json number,baseRefName` で base を見る
+- 誤って link したときは、`gh stack unstack <スタック番号>` → `gh pr edit <PR> --base <元の base>` → 正しい並びで link し直す。元の base は GraphQL の `BaseRefChangedEvent` の `previousRefName` で引ける
 - スタック化や base の付け替えのために、既存 PR を閉じて作り直すこと。`gh stack submit` も `gh stack link` も既存 PR をそのままリンクでき、base は `gh pr edit --base` で変えられる
 - **下段の履歴を書き換えて、上段をそのままにすること**。base は正しく見えるが差分が壊れており、レビュアーには下段の内容まで混ざって見える
 - 依存関係のある PR 群を、スタックにせず放置すること。レビュアーはどれから読むべきか分からず、番号順に開いて上段から読み始める
